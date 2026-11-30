@@ -17,6 +17,7 @@ export interface MinimalOrder {
   currentLocation?: string | null;
   courierId?: string | null;
   shippingHandledBy: string;
+  customerGovernorate?: string;
   deliveryAttempts: number;
   cancelledBy?: string;
   cancellationReviewStatus?: string;
@@ -59,6 +60,7 @@ export interface BrandMetrics {
   serviceScheme: string;
   active: boolean;
   statusCounts: Record<string, number>;
+  governorateCounts: Record<string, number>;
   pendingCount: number;
   processingCount: number;
   outForDeliveryCount: number;
@@ -90,7 +92,9 @@ export interface BrandMetrics {
   companyAvgDeliveryTimeHours: number;
   volume30d: number;
   volumePrev30d: number;
+  totalRevenue: number;
   volumeTrend: number;
+  orderTypeCounts: Record<string, number>;
   todayVolume: number;
   yesterdayVolume: number;
   todayTrend: number;
@@ -172,10 +176,22 @@ export function computeBrandMetrics(
   for (const s of ORDER_STATUSES) {
     statusCounts[s] = clientOrders.filter((o) => o.status === s).length;
   }
+  const governorateCounts: Record<string, number> = {};
+  for (const o of clientOrders) {
+    const g = (o.customerGovernorate || "").toUpperCase() || "UNKNOWN";
+    governorateCounts[g] = (governorateCounts[g] || 0) + 1;
+  }
+  const orderTypeCounts: Record<string, number> = {};
+  for (const o of clientOrders) {
+    if (o.model !== "turuq") continue;
+    const t = (o.type || "NORMAL").toUpperCase();
+    orderTypeCounts[t] = (orderTypeCounts[t] || 0) + 1;
+  }
   const outForDeliveryCount = clientOrders.filter((o) => o.status === "outForDelivery").length;
   const deliveredCount = clientOrders.filter((o) => o.status === "delivered").length;
   const cancelledCount = clientOrders.filter((o) => o.status === "cancelled").length;
   const returnedCount = clientOrders.filter((o) => o.status === "returned").length;
+  const totalRevenue = clientOrders.reduce((s, o) => s + Number((o as any).total || 0), 0);
   const companyDeliveredCount = allOrders.filter((o) => o.status === "delivered").length;
   const deliveredSharePct = companyDeliveredCount ? Math.round((deliveredCount / companyDeliveredCount) * 100) : 0;
   const backlogCount = pendingCount + processingCount;
@@ -276,6 +292,8 @@ export function computeBrandMetrics(
     serviceScheme,
     active,
     statusCounts,
+    governorateCounts,
+    orderTypeCounts,
     pendingCount,
     processingCount,
     outForDeliveryCount,
@@ -305,6 +323,7 @@ export function computeBrandMetrics(
     cancelledAfterShipment30d,
     avgDeliveryTimeHours: avgDelivery ? Math.round(avgDelivery) : 0,
     companyAvgDeliveryTimeHours: companyAvgDelivery ? Math.round(companyAvgDelivery) : 0,
+    totalRevenue,
     volume30d,
     volumePrev30d,
     volumeTrend,

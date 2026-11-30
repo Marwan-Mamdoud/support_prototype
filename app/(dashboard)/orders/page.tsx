@@ -104,7 +104,7 @@ function OrdersPageContent() {
   const { data: countsData } = useQuery({
     queryKey: ["orders", "counts", model],
     queryFn: async () => {
-      const keys = ["waiting_decision", "open_issues", "out_of_stock_with_stock", "pending_over_36h", "processing_over_2d", "cancelled_over_2d", "returned_over_2d", "out_for_delivery_over_2d", "status_pending", "status_processing", "status_out_for_delivery", "status_cancelled", "status_returned", "status_postponed", "status_QC", "status_RTW", "status_RTO", "cancelled_received", "cancelled_not_received"];
+      const keys = ["waiting_decision", "open_issues", "out_of_stock_with_stock", "pending_over_36h", "processing_over_2d", "cancelled_over_2d", "returned_over_2d", "out_for_delivery_over_2d", "status_pending", "status_processing", "status_out_for_delivery", "status_cancelled", "status_returned", "status_postponed", "status_QC", "status_RTW", "status_RTO", "cancelled_received", "cancelled_not_received", "status_packed", "status_out_of_stock", "status_closed_returns", "repeat_delivery_orders"];
       const results = await Promise.all(keys.map((k) => fetch(`/api/orders?model=${model}&card=${k}&limit=1`).then((r) => r.json())));
       return keys.reduce((acc: any, k, i) => { acc[k] = results[i]?.total ?? 0; return acc; }, {});
     },
@@ -128,12 +128,16 @@ function OrdersPageContent() {
   const statusRTOCount = countsData?.status_RTO ?? 0;
   const cancelledReceivedCount = countsData?.cancelled_received ?? 0;
   const cancelledNotReceivedCount = countsData?.cancelled_not_received ?? 0;
+  const statusPackedCount = countsData?.status_packed ?? 0;
+  const statusOutOfStockCount = countsData?.status_out_of_stock ?? 0;
+  const statusClosedReturnsCount = countsData?.status_closed_returns ?? 0;
+  const repeatDeliveryOrdersCount = countsData?.repeat_delivery_orders ?? 0;
 
   return (
     <div className="flex flex-col flex-1 bg-slate-50">
       <div className="p-8 space-y-6 flex-1">
         {waitingCount > 0 && (
-          <div className="bg-amber-50 border-2 border-amber-400 rounded-2xl p-5 flex items-center justify-between gap-6 shadow-sm">
+          <div className="bg-rose-50 border-2 border-rose-400 rounded-2xl p-5 flex items-center justify-between gap-6 shadow-sm">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-900 border border-slate-200 flex items-center justify-center flex-shrink-0 shadow font-black text-xl">!</div>
               <div>
@@ -177,41 +181,28 @@ function OrdersPageContent() {
                 </span>
               </div>
               <span className={`text-xl font-black mt-1 block text-${c.color}-600`}>{c.value}</span>
+              {(c as any).desc && <span className="text-[8px] font-bold text-slate-400 block mt-0.5 leading-tight">{(c as any).desc}</span>}
             </button>
           ))}
         </div>
 
         {/* Part 2: Total count by status */}
         <div className="text-[10px] font-black uppercase tracking-widest text-primary/70 mb-1 mt-2">Totals by Status</div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           {[
             { key: "status_pending", label: t("ordersPage.statusPending"), value: statusPendingCount, color: "text-amber-600" },
             { key: "status_processing", label: t("ordersPage.statusProcessing"), value: statusProcessingCount, color: "text-blue-600" },
             { key: "status_out_for_delivery", label: t("ordersPage.statusOutForDelivery"), value: statusOutForDeliveryCount, color: "text-blue-600" },
             { key: "status_postponed", label: t("ordersPage.statusPostponed"), value: statusPostponedCount, color: "text-amber-600" },
             { key: "status_QC", label: t("ordersPage.statusQC"), value: statusQCCount, color: "text-indigo-600" },
-          ].map((c) => (
-            <button
-              key={c.key}
-              onClick={() => setCardFilter(cardFilter === c.key ? "" : c.key)}
-              className={`bg-white p-3 rounded-xl border shadow-sm text-left transition ${cardFilter === c.key ? "border-primary ring-2 ring-primary/20" : "border-slate-200 hover:border-primary/40"}`}
-            >
-              <div className="h-9 overflow-hidden">
-                <span className={`text-[9px] font-black uppercase tracking-widest block text-${c.color}-600 leading-tight line-clamp-2`}>{c.label}</span>
-              </div>
-              <span className={`text-xl font-black mt-1 block text-${c.color}-600`}>{c.value}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-          {[
+            { key: "status_packed", label: t("ordersPage.statusPacked"), value: statusPackedCount, color: "text-indigo-600" },
+            { key: "status_out_of_stock", label: t("ordersPage.statusOutOfStock"), value: statusOutOfStockCount, color: "text-amber-600" },
             { key: "status_cancelled", label: t("ordersPage.statusCancelled"), value: statusCancelledCount, color: "text-rose-600" },
             { key: "cancelled_received", label: t("ordersPage.cancelledReceived"), value: cancelledReceivedCount, color: "text-rose-600" },
             { key: "cancelled_not_received", label: t("ordersPage.cancelledNotReceived"), value: cancelledNotReceivedCount, color: "text-rose-600" },
             { key: "status_returned", label: t("ordersPage.statusReturned"), value: statusReturnedCount, color: "text-purple-600" },
-            { key: "status_RTW", label: t("ordersPage.statusRTW"), value: statusRTWCount, color: "text-purple-600" },
-            { key: "status_RTO", label: t("ordersPage.statusRTO"), value: statusRTOCount, color: "text-rose-600" },
+            { key: "status_closed_returns", label: t("ordersPage.statusClosedReturns"), value: statusClosedReturnsCount, color: "text-purple-600", desc: "RTO · RTW · Dropped off" },
+            { key: "repeat_delivery_orders", label: t("ordersPage.repeatDeliveryOrders"), value: repeatDeliveryOrdersCount, color: "text-blue-600" },
           ].map((c) => (
             <button
               key={c.key}
@@ -220,10 +211,10 @@ function OrdersPageContent() {
             >
               <div className="h-9 overflow-hidden"><span className={`text-[9px] font-black uppercase tracking-widest block text-${c.color}-600 leading-tight line-clamp-2`}>{c.label}</span></div>
               <span className={`text-xl font-black mt-1 block text-${c.color}-600`}>{c.value}</span>
+              {(c as any).desc && <span className="text-[8px] font-bold text-slate-400 block mt-0.5 leading-tight">{(c as any).desc}</span>}
             </button>
           ))}
         </div>
-
         <div className={selected ? "grid grid-cols-1 xl:grid-cols-[1fr_560px] gap-6" : ""}>
           {/* Primary view switcher */}
           <div className="border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-xl">
@@ -243,7 +234,7 @@ function OrdersPageContent() {
                   onClick={() => setPrimaryView("stale")}
                   className={`px-4 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider flex items-center gap-2 transition-all ${primaryView === "stale" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
                 >
-                  <span>STALE ORDERS</span>
+                  <span>AGING ORDERS</span>
                   <span className="px-1.5 py-0.2 rounded bg-rose-100 text-rose-700 text-[10px] mono-num">{staleTotal}</span>
                 </button>
               </div>
@@ -431,8 +422,8 @@ function OrdersPageContent() {
                           <div className="font-bold text-slate-900 uppercase">{model === "turuq" ? o.customerName : `${o.customerFirstName} ${o.customerLastName}`}</div>
                           <div className="text-[10px] font-bold text-slate-500 uppercase mono-num mt-0.5">{o.customerPhone} · {o.customerGovernorate}</div>
                         </td>
-                        <td className="py-3 px-3 font-bold uppercase mono-num text-slate-600 whitespace-nowrap">{formatDate(o.createdAt)}</td>
-                        <td className="py-3 px-3 font-bold uppercase mono-num text-slate-600 whitespace-nowrap">{formatDate(o.lastStatusChangedAt)}</td>
+                        <td className="py-3 px-3 font-bold uppercase mono-num text-slate-600 whitespace-nowrap">{formatDate(o.createdAt)} · {timeAgo(o.createdAt)}</td>
+                        <td className="py-3 px-3 font-bold uppercase mono-num text-slate-600 whitespace-nowrap">{formatDate(o.lastStatusChangedAt)} · {timeAgo(o.lastStatusChangedAt)}</td>
                         <td className="py-3 px-4 uppercase text-slate-700 font-bold whitespace-nowrap">
                           {carrier === "Turuq" ? (o.courier ? `${o.courier.name}` : t("common.noCourierAssigned")) : carrier}
                         </td>

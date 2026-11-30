@@ -115,6 +115,7 @@ export default function OrderDetailsPage() {
   );
 
   const timelineStatuses = Object.entries(order.statusHistory || {})
+    .map(([k, v]: any) => [String(k).replace(/\d+$/, ""), v, k])
     .sort((a: any, b: any) => new Date(a[1]).getTime() - new Date(b[1]).getTime());
 
   const statusDotColor = (status: string) => {
@@ -362,6 +363,7 @@ export default function OrderDetailsPage() {
                   {order.courierNotes && <Tile label="Courier notes" value={order.courierNotes} color="text-slate-900" />}
                   <Tile label="Tracking" value={order.trackingNumber || "—"} color="text-secondary-950" />
                   {order.deliveryAttempts > 0 && <Tile label="Delivery attempts" value={order.deliveryAttempts} color="text-slate-900" />}
+                  {Array.isArray(order.deliveryAttemptTimestamps) && order.deliveryAttemptTimestamps.length > 0 && <Tile label="Attempt timestamps" value={order.deliveryAttemptTimestamps.map((d: any) => formatDate(d)).join(" · ")} color="text-slate-900" />}
                   {order.courierAssignedAt && <Tile label="Courier assigned at" value={formatDate(order.courierAssignedAt)} color="text-slate-900" />}
                   {trackingUrl ? (
                     <a href={trackingUrl} target="_blank" rel="noreferrer" className="w-full py-2.5 px-4 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-colors">
@@ -416,12 +418,12 @@ export default function OrderDetailsPage() {
               </div>
               <div className="p-6">
                 <div className="relative pl-8 space-y-6 before:content-[''] before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-200">
-                  {timelineStatuses.map(([s, d]: any) => {
+                  {timelineStatuses.map(([s, d, key]: any) => {
                     const courierName = ["pickedUp", "outForDelivery", "RTW", "RTO"].includes(s) && order.courier
                       ? String(order.courier.name).toUpperCase()
                       : null;
                     return (
-                      <div key={s} className="relative flex items-center justify-between bg-surface-50 p-4 rounded-xl border border-surface-200">
+                      <div key={key} className="relative flex items-center justify-between bg-surface-50 p-4 rounded-xl border border-surface-200">
                         <span className={`absolute -left-7 w-4 h-4 rounded-full border-2 border-white shadow ${statusDotColor(s)}`}></span>
                         <div>
                           <div className="text-xs font-black uppercase text-slate-900">{humanize(s)}</div>
@@ -429,9 +431,9 @@ export default function OrderDetailsPage() {
                         </div>
                         <div className="text-xs font-black uppercase mono-num text-slate-900">{formatDate(d)}</div>
                       </div>
-                    );
-                  })}
-                </div>
+                     );
+                   })}
+                 </div>
               </div>
             </div>
           </TabsContent>
@@ -448,20 +450,56 @@ export default function OrderDetailsPage() {
                   {audit.length} entries
                 </span>
               </div>
-              <div className="divide-y divide-surface-200">
-                {audit.map((a: any) => (
-                  <div key={a._id} className="p-5 flex items-center justify-between gap-4 hover:bg-surface-50 transition-colors">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-0.5 rounded bg-slate-100 text-slate-900 text-[10px] font-black uppercase tracking-wider">{a.action}</span>
-                        {a.field && <span className="text-xs font-black uppercase text-slate-900">{humanize(a.field)}: {formatAuditValue(a.oldValue)} → {formatAuditValue(a.newValue)}</span>}
+              {audit.length === 0 ? (
+                <div className="p-8 text-center text-slate-400 text-xs font-bold uppercase tracking-wider">No audit entries yet</div>
+              ) : (
+                <div className="divide-y divide-slate-200">
+                  {audit.map((a: any) => {
+                    return (
+                      <div key={a._id} className="bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-3 shadow-sm transition-colors space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-900 text-[10px] font-black uppercase tracking-wider border border-slate-200">
+                              {String(a.action || "").toUpperCase().replace(/_/g, " ")}
+                            </span>
+                            {a.field && (
+                              <div>
+                                <span className="text-[9px] font-black uppercase tracking-widest text-slate-500 block">FIELD UPDATED</span>
+                                <span className="text-xs font-black uppercase text-slate-900">{humanize(a.field)}</span>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-black uppercase text-slate-900">
+                              ACTOR: {String(a.userName || a.userId || "").toUpperCase()}
+                            </span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-50 border border-slate-200 text-[10px] font-black uppercase mono-num text-slate-900">
+                              {formatDate(a.at)}
+                            </span>
+                          </div>
+                        </div>
+
+                        {a.field && (
+                          <div className="grid grid-cols-11 items-center gap-2">
+                            <div className="col-span-5 bg-rose-50/70 border border-rose-200 rounded-lg p-2">
+                              <span className="text-[9px] font-black uppercase tracking-widest text-rose-800 block mb-0.5">PREVIOUS VALUE</span>
+                              <span className="text-xs font-black mono-num text-rose-950 decoration-rose-500/70">{formatAuditValue(a.oldValue)}</span>
+                            </div>
+                            <div className="col-span-1 flex justify-center">
+                              <span className="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center shadow-sm text-xs font-black">→</span>
+                            </div>
+                            <div className="col-span-5 bg-emerald-50 border border-emerald-300 rounded-lg p-2">
+                              <span className="text-[9px] font-black uppercase tracking-widest text-emerald-800 block mb-0.5">NEW VALUE</span>
+                              <span className="text-xs font-black mono-num text-emerald-950">{formatAuditValue(a.newValue)}</span>
+                            </div>
+                          </div>
+                        )}
                       </div>
-                      <div className="text-[11px] font-extrabold uppercase text-secondary-950">Actor: {String(a.userName || a.userId || "").toUpperCase()}</div>
-                    </div>
-                    <div className="text-xs font-black uppercase mono-num text-slate-600 whitespace-nowrap">{formatDate(a.at)}</div>
-                  </div>
-                ))}
-              </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </TabsContent>
         </Tabs>

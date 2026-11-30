@@ -32,7 +32,12 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ model: str
   const old = order.status;
   order.status = "cancelled";
   if (!order.statusHistory) order.statusHistory = {};
-  order.statusHistory["cancelled"] = new Date().toISOString();
+  const _ch = order.statusHistory as Record<string, string>;
+  let _ck = "cancelled";
+  if (_ch[_ck] !== undefined) { let _ci = 2; while (_ch[_ck + _ci] !== undefined) _ci++; _ck = "cancelled" + _ci; }
+  _ch[_ck] = new Date().toISOString();
+  order.statusHistory = _ch;
+  order.markModified("statusHistory");
   order.lastStatusChangedAt = new Date();
   order.cancelledBy = "SUPPORT";
   order.cancellationReason = reasonCode;
@@ -44,9 +49,6 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ model: str
     WRONG_PHONE_NUMBER: "invalid_phone_number",
     CUSTOMER_UNREACHABLE: "invalid_phone_number",
     INCORRECT_OR_INCOMPLETE_ADDRESS: "invalid_address",
-    PROBLEM_WITH_PRODUCT: "defective_items",
-    BAD_SIZE: "defective_items",
-    WRONG_ORDER: "defective_items",
   };
   const flagType = reasonToFlag[reasonCode];
   if (flagType) {

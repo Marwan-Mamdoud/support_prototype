@@ -73,8 +73,8 @@ export async function GET(req: NextRequest) {
   const statusDroppedOff = orders.filter((o) => o.status === "droppedOff").length;
 
   const receivedStatuses = new Set(["processing", "packed", "pickedUp", "droppedOff", "QC", "outForDelivery", "delivered", "returned", "RTW", "RTO"]);
-  const cancelledReceived = orders.filter((o) => o.status === "cancelled" && (o.statusHistory || {}) && Object.keys(o.statusHistory || {}).some((k) => receivedStatuses.has(k))).length;
-  const cancelledNotReceived = orders.filter((o) => o.status === "cancelled" && !Object.keys(o.statusHistory || {}).some((k) => receivedStatuses.has(k))).length;
+  const cancelledReceived = orders.filter((o) => o.status === "cancelled" && (o.statusHistory || {}) && Object.keys(o.statusHistory || {}).some((k) => receivedStatuses.has(k.replace(/\d+$/, "")))).length;
+  const cancelledNotReceived = orders.filter((o) => o.status === "cancelled" && !Object.keys(o.statusHistory || {}).some((k) => receivedStatuses.has(k.replace(/\d+$/, "")))).length;
 
   return NextResponse.json({
     open_issues: openIssues,

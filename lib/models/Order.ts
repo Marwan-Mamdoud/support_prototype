@@ -36,7 +36,7 @@ export interface IOrderBase extends Document {
   courierId?: Types.ObjectId | null;
   courierNotes: string;
   deliveryAttempts: number;
-  deliveryAttemptTimestamps: any;
+  deliveryAttemptTimestamps: Date[];
   trackingNumber?: string | null;
   currentLocation?: string | null;
 
@@ -106,7 +106,7 @@ const commonFields: Record<string, any> = {
   courierId: { type: Schema.Types.ObjectId, ref: "Courier", default: null },
   courierNotes: { type: String, default: "" },
   deliveryAttempts: { type: Number, default: 0 },
-  deliveryAttemptTimestamps: { type: Schema.Types.Mixed, default: {} },
+  deliveryAttemptTimestamps: { type: [Date], default: [] },
   trackingNumber: { type: String, default: null },
   currentLocation: { type: String, default: null },
   hasOpenIssue: { type: Boolean, default: false },

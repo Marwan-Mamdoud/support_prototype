@@ -8,8 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { formatDate } from "@/lib/time";
-import { ISSUE_FLAG_TYPES } from "@/lib/rules/constants";
-import { Beaker, RefreshCw, Flag, Mail } from "lucide-react";
+import { Beaker, RefreshCw, Mail } from "lucide-react";
 
 const STATUSES = ["pending","processing","packed","QC","pickedUp","droppedOff","outForDelivery","postponed","outOfStock","delivered","collected","returned","RTW","RTO","cancelled"];
 
@@ -30,23 +29,6 @@ export default function SimulatorPage() {
     const data = await res.json();
     const match = (data.results || []).find((r: any) => r.source === model) || (data.results || [])[0];
     if (match) setOrderId(match.id);
-    else alert(t("simulator.orderNotFound"));
-  }
-
-  const [fModel, setFModel] = useState("turuq");
-  const [fOrderInput, setFOrderInput] = useState("");
-  const [fOrderId, setFOrderId] = useState("");
-  const [fReporter, setFReporter] = useState("brand");
-  const [fType, setFType] = useState("ticket");
-  const [fNote, setFNote] = useState("");
-
-  async function resolveFlagOrder() {
-    if (!fOrderInput.trim()) return;
-    if (/^[a-f0-9]{24}$/i.test(fOrderInput.trim())) { setFOrderId(fOrderInput.trim()); return; }
-    const res = await fetch(`/api/lookup/order?q=${encodeURIComponent(fOrderInput.trim())}`);
-    const data = await res.json();
-    const match = (data.results || []).find((r: any) => r.source === fModel) || (data.results || [])[0];
-    if (match) setFOrderId(match.id);
     else alert(t("simulator.orderNotFound"));
   }
 
@@ -75,18 +57,6 @@ export default function SimulatorPage() {
     onSuccess: () => { alert(t("simulator.statusChanged")); setCancelReason(""); },
   });
 
-  const reportFlag = useMutation({
-    mutationFn: async () => {
-      const res = await fetch("/api/demo/flags", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: fModel, orderId: fOrderId, reporterRole: fReporter, type: fType, note: fNote }),
-      });
-      if (!res.ok) throw new Error((await res.json()).error);
-    },
-    onSuccess: () => { alert(t("simulator.flagReported")); setFNote(""); },
-  });
-
   return (
     <div className="p-8 space-y-6">
       <div className="border-2 border-primary rounded-2xl bg-white overflow-hidden shadow-sm">
@@ -98,9 +68,6 @@ export default function SimulatorPage() {
           <div className="bg-primary p-1.5 rounded-2xl inline-flex flex-wrap items-center gap-1.5 shadow-md border border-primary/80 mb-4">
             <button type="button" onClick={() => setTab("status")} className={`px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all ${tab === "status" ? "font-black bg-cyan-200 text-nowrap shadow-sm" : "text-white/90 hover:text-white hover:bg-white/10"}`}>
               <RefreshCw className="w-4 h-4" /> {t("simulator.changeStatus")}
-            </button>
-            <button type="button" onClick={() => setTab("flag")} className={`px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all ${tab === "flag" ? "font-black bg-cyan-200 text-nowrap shadow-sm" : "text-white/90 hover:text-white hover:bg-white/10"}`}>
-              <Flag className="w-4 h-4" /> {t("simulator.reportFlag")}
             </button>
             <button type="button" onClick={() => setTab("outbox")} className={`px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all ${tab === "outbox" ? "font-black bg-cyan-200 text-nowrap shadow-sm" : "text-white/90 hover:text-white hover:bg-white/10"}`}>
               <Mail className="w-4 h-4" /> {t("simulator.outbox")}
@@ -153,53 +120,6 @@ export default function SimulatorPage() {
             </div>
           )}
 
-{tab === "flag" && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-surface-50 p-4 rounded-xl border border-surface-200 space-y-3">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 block">Model</label>
-                  <Select value={fModel} onValueChange={(v) => setFModel(v ?? "turuq")}>
-                    <SelectTrigger className="border-slate-300"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="turuq">Turuq</SelectItem>
-                      <SelectItem value="integration">Integration</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="bg-surface-50 p-4 rounded-xl border border-surface-200 space-y-3">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 block">Reporter Role</label>
-                  <Select value={fReporter} onValueChange={(v) => setFReporter(v ?? "brand")}>
-                    <SelectTrigger className="border-slate-300"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {["brand","warehouse","distribution_center"].map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div className="bg-surface-50 p-4 rounded-xl border border-surface-200 space-y-3">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 block">Order Number or ID</label>
-                <div className="flex gap-2">
-                  <Input placeholder={t("simulator.orderNumberOrId")} value={fOrderInput} onChange={(e) => setFOrderInput(e.target.value)} className="bg-white border-slate-300" />
-                  <Button variant="outline" onClick={resolveFlagOrder}>{t("simulator.find")}</Button>
-                </div>
-                {fOrderId && <div className="text-xs text-slate-500 mono-num">{t("simulator.resolvedId")}: {fOrderId}</div>}
-              </div>
-              <div className="bg-surface-50 p-4 rounded-xl border border-surface-200 space-y-3">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 block">Flag Type</label>
-                <Select value={fType} onValueChange={(v) => setFType(v ?? "ticket")}>
-                  <SelectTrigger className="border-slate-300"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {ISSUE_FLAG_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="bg-surface-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 block">Note</label>
-                <Textarea placeholder={t("simulator.note")} value={fNote} onChange={(e) => setFNote(e.target.value)} className="border-slate-300" />
-              </div>
-              <Button className="w-full bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-wider" onClick={() => reportFlag.mutate()}>Report Flag</Button>
-            </div>
-          )}
 
 {tab === "outbox" && (
             <div className="space-y-2">

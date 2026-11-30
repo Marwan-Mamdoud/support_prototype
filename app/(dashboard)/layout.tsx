@@ -85,8 +85,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   const pageTitles: Record<string, { title: string; titleKey?: string; subtitle: string }> = {
     "/": { title: "DASHBOARD", titleKey: "dashboard", subtitle: "OPERATIONAL OVERVIEW" },
-    "/orders": { title: "ORDERS DISPATCH HUB", titleKey: "orders", subtitle: "CONSIGNMENT MASTER & STALE ORDERS" },
-    "/stale-orders": { title: "ORDERS DISPATCH HUB", titleKey: "orders", subtitle: "CONSIGNMENT MASTER & STALE ORDERS" },
+    "/orders": { title: "ORDERS DISPATCH HUB", titleKey: "orders", subtitle: "CONSIGNMENT MASTER & AGING ORDERS" },
+    "/stale-orders": { title: "ORDERS DISPATCH HUB", titleKey: "orders", subtitle: "CONSIGNMENT MASTER & AGING ORDERS" },
     "/quick-lookup": { title: "QUICK LOOKUP", titleKey: "quickLookup", subtitle: "ORDER & CUSTOMER SEARCH" },
     "/customer-lookup": { title: "CUSTOMER LOOKUP", titleKey: "customerLookup", subtitle: "PHONE-BASED CUSTOMER HISTORY" },
     "/clients": { title: "CLIENTS", titleKey: "clients", subtitle: "BRAND DIRECTORY & PERFORMANCE" },

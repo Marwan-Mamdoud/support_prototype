@@ -41,7 +41,11 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ model: str
   const old = order.status;
   order.status = newStatus;
   if (!order.statusHistory) order.statusHistory = {};
-  order.statusHistory[newStatus] = new Date().toISOString();
+  const _dh = order.statusHistory as Record<string, string>;
+  let _dk = newStatus;
+  if (_dh[_dk] !== undefined) { let _di = 2; while (_dh[_dk + _di] !== undefined) _di++; _dk = newStatus + _di; }
+  _dh[_dk] = new Date().toISOString();
+  order.statusHistory = _dh;
   order.markModified("statusHistory");
   order.lastStatusChangedAt = new Date();
   if (newStatus === "cancelled") {
@@ -52,9 +56,6 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ model: str
       WRONG_PHONE_NUMBER: "invalid_phone_number",
       CUSTOMER_UNREACHABLE: "invalid_phone_number",
       INCORRECT_OR_INCOMPLETE_ADDRESS: "invalid_address",
-      PROBLEM_WITH_PRODUCT: "defective_items",
-      BAD_SIZE: "defective_items",
-      WRONG_ORDER: "defective_items",
     };
     const flagType = reasonToFlag[reason];
     if (flagType) {
@@ -106,26 +107,11 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ model: str
   else if (newStatus in normalLoc) newLoc = normalLoc[newStatus];
   if (newLoc !== undefined) order.currentLocation = newLoc;
 
-  // auto-resolve courier_finance_alert if location no longer with courier
-  if (order.currentLocation !== "with_courier") {
-    let resolved = false;
-    for (const f of order.issueFlags || []) {
-      if (f.type === "courier_finance_alert" && f.state === "open") {
-        f.state = "resolved"; f.resolvedBy = "system"; f.resolvedAt = new Date(); f.resolveNote = "Location left courier";
-        resolved = true;
-      }
-    }
-    if (resolved) {
-      order.markModified("issueFlags");
-      order.hasOpenIssue = (order.issueFlags || []).some((f: any) => f.state === "open");
-    }
-  }
-
-  // auto-resolve reprint_bill_of_lading and courier_*_alert on status change
+  // auto-resolve reprint_waybill on status change
   {
     let resolved = false;
     for (const f of order.issueFlags || []) {
-      if ((f.type === "reprint_bill_of_lading" || f.type === "courier_products_alert" || f.type === "courier_phone_alert" || f.type === "courier_address_alert") && f.state === "open") {
+      if (f.type === "reprint_waybill" && f.state === "open") {
         f.state = "resolved"; f.resolvedBy = "system"; f.resolvedAt = new Date(); f.resolveNote = "Status changed";
         resolved = true;
       }
@@ -136,11 +122,11 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ model: str
     }
   }
 
-  // auto-resolve reprint_bill_of_lading if status leaves processing
+  // auto-resolve reprint_waybill if status leaves processing
   if (old === "processing" && newStatus !== "processing") {
     let resolved = false;
     for (const f of order.issueFlags || []) {
-      if (f.type === "reprint_bill_of_lading" && f.state === "open") {
+      if (f.type === "reprint_waybill" && f.state === "open") {
         f.state = "resolved"; f.resolvedBy = "system"; f.resolvedAt = new Date(); f.resolveNote = "Left processing";
         resolved = true;
       }

@@ -109,7 +109,7 @@ export function StaleOrdersPanel({ model, setModel, hours, setHours, brand, setB
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="bg-primary text-white uppercase text-[10px] font-black tracking-wider">
+            <tr className="bg-slate-100 text-slate-900 uppercase text-[10px] font-black tracking-wider">
               <th className="py-3.5 px-4">Brand</th>
               <th className="py-3.5 px-3">Order #</th>
               <th className="py-3.5 px-3">Status</th>

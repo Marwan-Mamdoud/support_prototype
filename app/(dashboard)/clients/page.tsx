@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Search, RefreshCw, Plus, ArrowRight, Building2, ArrowUp, ArrowDown, Minus } from "lucide-react";
-import { ORDER_STATUSES } from "@/lib/rules/constants";
 
 type Brand = {
   id: string;
@@ -14,6 +13,7 @@ type Brand = {
   serviceScheme: string;
   active: boolean;
   statusCounts: Record<string, number>;
+  governorateCounts: Record<string, number>;
   pendingCount: number;
   processingCount: number;
   outForDeliveryCount: number;
@@ -132,66 +132,144 @@ export default function ClientsPage() {
       )}
 
       {/* Cards grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {items.map((c) => {
+          const initials = c.name.split(/\s+/).map((w: string) => w[0]).join("").slice(0, 2).toUpperCase();
+          const total = Object.values(c.statusCounts || {}).reduce((s: number, n: any) => s + (n || 0), 0);
+          const onTrack = (c.statusCounts?.pending ?? 0) + (c.statusCounts?.pickedUp ?? 0) + (c.statusCounts?.processing ?? 0) + (c.statusCounts?.QC ?? 0) + (c.statusCounts?.packed ?? 0) + (c.statusCounts?.outForDelivery ?? 0);
+          const blocked = (c.statusCounts?.postponed ?? 0) + (c.statusCounts?.outOfStock ?? 0);
+          const successful = (c.statusCounts?.delivered ?? 0) + (c.statusCounts?.collected ?? 0);
+          const unsuccessful = (c.statusCounts?.cancelled ?? 0) + (c.statusCounts?.returned ?? 0) + (c.statusCounts?.droppedOff ?? 0) + (c.statusCounts?.RTW ?? 0) + (c.statusCounts?.RTO ?? 0);
+          const finished = successful + unsuccessful;
+          const failedPct = finished ? Math.round((unsuccessful / finished) * 100) : 0;
+          const successPct = finished ? Math.round((successful / finished) * 100) : 0;
+          const geo = Object.entries(c.governorateCounts || {}).sort((a: any, b: any) => (b[1] as number) - (a[1] as number)).slice(0, 3);
+          const geoTotal = Object.values(c.governorateCounts || {}).reduce((s: number, n: any) => s + (n || 0), 0);
           return (
             <div
               key={c.id}
-              className="border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col"
+              className="border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-sm hover:border-primary/40 hover:shadow-md transition-all flex flex-col"
             >
-              <div className="p-5 flex-1">
-                {/* Header */}
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="text-sm font-semibold text-slate-900 truncate">{c.name}</h2>
-                    <div className="mt-1 flex items-center gap-2 text-[11px] text-slate-500">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                            c.active ? "bg-emerald-500" : "bg-slate-400"
-                          }`}
-                        />
-                        {c.active ? "Active" : "Inactive"}
+              {/* Header */}
+              <div className="bg-white px-5 py-4 flex items-center justify-between border-b border-slate-200">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 text-primary flex items-center justify-center font-black text-sm tracking-tight">
+                    {initials}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-sm font-black uppercase tracking-wider text-slate-900 leading-none">{c.name}</h2>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-slate-100 text-slate-700 border border-slate-200">
+                        <span className={`w-1.5 h-1.5 rounded-full ${c.active ? "bg-thumbnail" : "bg-slate-400"}`} />
+                        {c.active ? "ACTIVE" : "INACTIVE"}
                       </span>
-                      <span className="text-slate-300">•</span>
-                      <span className="uppercase tracking-wide">{c.serviceScheme}</span>
+                    </div>
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mt-1">
+                      {c.serviceScheme} SCHEME
                     </div>
                   </div>
-                  <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400 shrink-0">
-                    {c.deliveryRate30d}% delivered
-                  </span>
                 </div>
+                <div className="text-right">
+                  <span className="text-[9px] font-bold uppercase tracking-widest text-slate-500 block">TOTAL</span>
+                  <span className="text-xl font-black mono-num text-slate-900 leading-none">{total}</span>
+                </div>
+              </div>
 
-                {/* Status counts (all possible statuses) */}
-                <div className="mt-4 grid grid-cols-3 gap-2">
-                  {ORDER_STATUSES.map((s) => (
-                    <div key={s} className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2">
-                      <div className="text-[10px] font-medium uppercase tracking-wide text-slate-500 truncate">
-                        {s.replace(/([A-Z])/g, " $1").trim()}
-                      </div>
-                      <div className="text-lg font-semibold text-slate-900 mono-num mt-0.5">{c.statusCounts?.[s] ?? 0}</div>
+              {/* Body */}
+              <div className="p-4 space-y-3.5 bg-slate-50 flex-1">
+                {/* 2x2 Status Grid */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="bg-white border border-slate-200 rounded-xl p-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                        ON TRACK
+                      </span>
+                      <span className="text-xl font-black mono-num text-slate-900">{onTrack}</span>
                     </div>
-                  ))}
+                    <p className="text-[10px] font-medium text-slate-500 mt-1 leading-snug">pending, pickedUp, processing, QC, packed, outForDelivery</p>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-xl p-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                        BLOCKED
+                      </span>
+                      <span className="text-xl font-black mono-num text-slate-900">{blocked}</span>
+                    </div>
+                    <p className="text-[10px] font-medium text-slate-500 mt-1 leading-snug">postponed, outOfStock</p>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-xl p-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-thumbnail" />
+                        SUCCESSFUL
+                      </span>
+                      <span className="text-xl font-black mono-num text-slate-900">{successful}</span>
+                    </div>
+                    <p className="text-[10px] font-medium text-slate-500 mt-1 leading-snug">delivered, collected</p>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-xl p-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
+                        UNSUCCESSFUL
+                      </span>
+                      <span className="text-xl font-black mono-num text-slate-900">{unsuccessful}</span>
+                    </div>
+                    <p className="text-[10px] font-medium text-slate-500 mt-1 leading-snug">cancelled, returned, droppedOff, RTW, RTO</p>
+                  </div>
                 </div>
 
-                {/* Monthly delivery rate */}
-                <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
-                  <span className="font-medium uppercase tracking-wide">Delivery rate (30d)</span>
-                  <span className="font-semibold text-slate-900 flex items-center gap-1">
-                    {c.deliveryRate30d}%
-                    <Trend value={c.deliveryTrend} />
-                  </span>
+                {/* Outcome Rate Split Bar */}
+                <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+                  <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden flex">
+                    <div className="bg-slate-300 h-full" style={{ width: `${failedPct}%` }} />
+                    <div className="bg-primary h-full" style={{ width: `${successPct}%`, opacity: 0.8 }} />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-bold uppercase text-slate-600">FAILED <span className="font-black mono-num text-slate-900">{failedPct}%</span></span>
+                    <span className="font-bold uppercase text-slate-600">SUCCESSFULLY DELIVERED <span className="font-black mono-num text-primary">{successPct}%</span></span>
+                  </div>
+                </div>
+
+                {/* Brand geography */}
+                <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 block">BRAND GEOGRAPHY (TOP 3)</span>
+                  <div className="space-y-1.5">
+                    {(() => {
+                      const gc = c.governorateCounts || {};
+                      const total = Object.values(gc).reduce((acc: number, n: any) => acc + (n || 0), 0);
+                      const top = Object.entries(gc).sort((a: any, b: any) => (b[1] as number) - (a[1] as number)).slice(0, 3);
+                      return top.map(([g, n]: any) => {
+                        const pct = total ? Math.round(((n as number) / total) * 100) : 0;
+                        return (
+                          <div key={g} className="flex items-center gap-2 text-[11px] font-bold uppercase">
+                            <span className="w-24 text-slate-700 truncate">{g}</span>
+                            <div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                              <div className="h-full rounded-full bg-primary" style={{ width: pct + "%", opacity: 0.65 }} />
+                            </div>
+                            <span className="w-9 text-right mono-num text-slate-900">{pct}%</span>
+                          </div>
+                        );
+                      });
+                    })()}
+                  </div>
                 </div>
 
                 {c.restricted && (
-                  <div className="bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-center mt-4">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-rose-700">Restricted</span>
+                  <div className="bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-center">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-700">Restricted</span>
                   </div>
                 )}
               </div>
 
-              <div className="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400">{c.serviceScheme} scheme</span>
+              {/* Footer */}
+              <div className="px-5 py-3 bg-white border-t border-slate-200 flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{c.serviceScheme} SCHEME</span>
                 <Button
                   onClick={() => router.push(`/clients/${c.id}`)}
                   variant="outline"
@@ -205,6 +283,8 @@ export default function ClientsPage() {
           );
         })}
       </div>
+
+
     </div>
   );
 }

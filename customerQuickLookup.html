@@ -1,0 +1,539 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Turuq Customer Lookup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            accent: '#032486',
+            secondary_accent: '#38cbfc',
+            'primary-950': '#03256c',
+            'primary-500': '#008bff',
+            'secondary-500': '#06bee1',
+            'secondary-950': '#083244',
+            thumbnail: '#42c7b8',
+            surface: {
+              50: '#F4F8FC',
+              100: '#E7F0F9',
+              200: '#CDE1F3',
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 20;
+    }
+    .mono-num {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F0F4F8;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B5C8DC;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #86A7C6;
+    }
+  </style>
+</head>
+<body class="bg-surface-50 text-primary-950 font-sans antialiased min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside class="w-64 bg-primary-950 text-white min-h-[1024px] flex flex-col border-r border-secondary-950 flex-shrink-0 select-none" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Brand / Platform Header -->
+    <div class="h-16 px-6 flex items-center justify-between border-b border-white/15 bg-accent">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-white text-accent flex items-center justify-center font-black tracking-tight shadow-md">
+          <span class="text-base tracking-tighter">TQ</span>
+        </div>
+        <div>
+          <span class="text-base font-black tracking-wider uppercase text-white block leading-none">TURUQ</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-secondary_accent mt-1 block">LOGISTICS OS</span>
+        </div>
+      </div>
+      <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-thumbnail text-primary-950">
+        LIVE
+      </span>
+    </div>
+
+    <!-- Navigation Groups -->
+    <div class="flex-1 px-3 py-4 space-y-6 overflow-y-auto">
+
+      <!-- Core Management -->
+      <div>
+        <div class="px-3 mb-2 text-[10px] font-black uppercase tracking-widest text-secondary_accent">
+          CORE OPERATIONS
+        </div>
+        <nav class="space-y-1">
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white hover:bg-white/10 transition-colors uppercase tracking-wider">
+            <span class="material-symbols-outlined text-lg">dashboard</span>
+            <span>DASHBOARD</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white hover:bg-white/10 transition-colors uppercase tracking-wider">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-lg">local_shipping</span>
+              <span>ORDERS</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-white/15 text-white mono-num">130</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white hover:bg-white/10 transition-colors uppercase tracking-wider">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-lg">history_toggle_off</span>
+              <span>STALE ORDERS</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-700 text-white mono-num">42</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white hover:bg-white/10 transition-colors uppercase tracking-wider">
+            <span class="material-symbols-outlined text-lg">search</span>
+            <span>QUICK LOOKUP</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-black text-white bg-accent shadow-sm border border-secondary_accent/40 uppercase tracking-wider">
+            <span class="material-symbols-outlined text-lg text-secondary_accent">person_search</span>
+            <span>CUSTOMER LOOKUP</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white hover:bg-white/10 transition-colors uppercase tracking-wider">
+            <span class="material-symbols-outlined text-lg">corporate_fare</span>
+            <span>CLIENTS</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Actions & Fulfillment -->
+      <div>
+        <div class="px-3 mb-2 text-[10px] font-black uppercase tracking-widest text-secondary_accent">
+          FULFILLMENT &amp; TASKS
+        </div>
+        <nav class="space-y-1">
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white hover:bg-white/10 transition-colors uppercase tracking-wider">
+            <span class="material-symbols-outlined text-lg">add_box</span>
+            <span>CREATE ORDER</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white hover:bg-white/10 transition-colors uppercase tracking-wider">
+            <span class="material-symbols-outlined text-lg">cancel_presentation</span>
+            <span>CANCELLATION REVIEW</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white hover:bg-white/10 transition-colors uppercase tracking-wider">
+            <span class="material-symbols-outlined text-lg">layers</span>
+            <span>DROPOFF BATCHES</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white hover:bg-white/10 transition-colors uppercase tracking-wider">
+            <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-lg text-amber-300">notifications_active</span>
+              <span>ALERTS</span>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Utilities -->
+      <div>
+        <div class="px-3 mb-2 text-[10px] font-black uppercase tracking-widest text-secondary_accent">
+          SYSTEM &amp; UTILITIES
+        </div>
+        <nav class="space-y-1">
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white hover:bg-white/10 transition-colors uppercase tracking-wider">
+            <span class="material-symbols-outlined text-lg">sticky_note_2</span>
+            <span>MY NOTES</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white hover:bg-white/10 transition-colors uppercase tracking-wider">
+            <span class="material-symbols-outlined text-lg">science</span>
+            <span>PROTOTYPE SIMULATOR</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white hover:bg-white/10 transition-colors uppercase tracking-wider">
+            <span class="material-symbols-outlined text-lg">headset_mic</span>
+            <span>SUPPORT</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold text-white/85 hover:text-white hover:bg-white/10 transition-colors uppercase tracking-wider">
+            <span class="material-symbols-outlined text-lg">account_circle</span>
+            <span>MY ACCOUNT</span>
+          </a>
+        </nav>
+      </div>
+
+    </div>
+
+    <!-- User / Operator Card in Sidebar Footer -->
+    <div class="p-3.5 border-t border-white/15 bg-secondary-950">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-accent text-white flex items-center justify-center font-bold text-xs uppercase border border-secondary_accent/40">
+            TS
+          </div>
+          <div>
+            <div class="text-xs font-bold text-white uppercase tracking-wider">TURUQ SUPER</div>
+            <div class="text-[10px] font-semibold text-thumbnail uppercase tracking-widest">SUPERVISOR</div>
+          </div>
+        </div>
+        <button type="button" aria-label="Operator menu" class="text-white/80 hover:text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary_accent rounded">
+          <span class="material-symbols-outlined text-base">more_vert</span>
+        </button>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 min-w-0 flex flex-col bg-surface-50">
+
+    <!-- Top Header with Phone Lookup Search -->
+    <header class="h-16 px-8 border-b-2 border-accent bg-white flex items-center justify-between gap-4 flex-shrink-0">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-2xl text-accent">person_search</span>
+        <div>
+          <h1 class="text-base font-black uppercase tracking-wider text-accent leading-none">
+            CUSTOMER LOOKUP
+          </h1>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-primary-950/75 block mt-0.5">
+            PHONE-BASED CUSTOMER HISTORY
+          </span>
+        </div>
+      </div>
+
+      <!-- Phone Lookup Form -->
+      <form onsubmit="event.preventDefault();" class="flex items-center gap-2">
+        <div class="flex items-center bg-surface-50 border border-surface-200 rounded-xl p-1 shadow-sm focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20">
+          <span class="material-symbols-outlined text-accent text-base pl-2.5 pr-1">call</span>
+          <input type="text" value="01210003522" placeholder="ENTER CUSTOMER PHONE..." aria-label="Customer phone number" class="w-56 bg-transparent text-xs font-black uppercase mono-num text-primary-950 placeholder:text-primary-950/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded px-1.5 py-1">
+          <button type="submit" class="px-3 py-1.5 rounded-lg bg-accent hover:bg-primary-950 text-white text-[10px] font-black uppercase tracking-wider transition-colors">
+            GO
+          </button>
+          <button type="button" class="ml-1 px-3 py-1.5 rounded-lg bg-primary-950 hover:bg-accent text-white text-[10px] font-black uppercase tracking-wider transition-colors">
+            FIND
+          </button>
+        </div>
+      </form>
+    </header>
+
+    <!-- Content Workspace Area -->
+    <div class="p-8 space-y-6 flex-1 overflow-x-hidden">
+
+      <!-- Row 1: Customer Identity (Names & Addresses) -->
+      <div class="grid grid-cols-12 gap-5">
+
+        <!-- Names Card -->
+        <div class="col-span-4 bg-white border border-surface-200 rounded-2xl overflow-hidden shadow-sm">
+          <div class="px-5 py-3.5 border-b border-surface-200 flex items-center justify-between bg-white">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-lg text-accent">badge</span>
+              <h2 class="text-xs font-black uppercase tracking-wider text-primary-950">NAMES</h2>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-surface-100 text-primary-950 text-[10px] font-bold uppercase mono-num">2 RECORDED</span>
+          </div>
+          <div class="p-5 space-y-3 bg-surface-50/60">
+            <div class="bg-white border border-surface-200 rounded-xl p-3.5">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-primary-950/75 block">NAME 1</span>
+              <span class="text-sm font-black uppercase text-primary-950 mt-0.5 block">REDA HOSNY</span>
+            </div>
+            <div class="bg-white border border-surface-200 rounded-xl p-3.5">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-primary-950/75 block">NAME 2</span>
+              <span class="text-sm font-bold uppercase text-primary-950 mt-0.5 block">REDA HOSNY <span class="text-xs font-semibold text-primary-950/75">(ALT SPELLING)</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Addresses Card -->
+        <div class="col-span-8 bg-white border border-surface-200 rounded-2xl overflow-hidden shadow-sm">
+          <div class="px-5 py-3.5 border-b border-surface-200 flex items-center justify-between bg-white">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-lg text-accent">location_on</span>
+              <h2 class="text-xs font-black uppercase tracking-wider text-primary-950">ADDRESSES</h2>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-surface-100 text-primary-950 text-[10px] font-bold uppercase mono-num">3 RECORDED</span>
+          </div>
+          <div class="p-5 space-y-2.5 bg-surface-50/60">
+            <div class="bg-white border border-surface-200 rounded-xl px-4 py-3 flex items-center justify-between gap-4">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-primary-950/75 block">ADDRESS 1</span>
+                <span class="text-xs font-black uppercase text-primary-950 mt-0.5 block">36 3 RAMSES STREET, CAIRO</span>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-surface-100 text-accent text-[10px] font-bold uppercase">PRIMARY</span>
+            </div>
+            <div class="bg-white border border-surface-200 rounded-xl px-4 py-3 flex items-center justify-between gap-4">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-primary-950/75 block">ADDRESS 2</span>
+                <span class="text-xs font-bold uppercase text-primary-950 mt-0.5 block">21 22 EL MERGHANY, HELIOPOLIS, CAIRO</span>
+              </div>
+            </div>
+            <div class="bg-white border border-surface-200 rounded-xl px-4 py-3 flex items-center justify-between gap-4">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-primary-950/75 block">ADDRESS 3</span>
+                <span class="text-xs font-bold uppercase text-primary-950 mt-0.5 block">2 23 EL NASR ROAD, NASR CITY, CAIRO</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 2: Formal Risk, Success Rate & Refund/Exchange Summary -->
+      <div class="grid grid-cols-12 gap-5">
+
+        <!-- Success Rate Card -->
+        <div class="col-span-3 bg-white border border-surface-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+          <div class="px-5 py-3.5 border-b border-surface-200 flex items-center justify-between">
+            <h2 class="text-xs font-black uppercase tracking-wider text-primary-950">SUCCESS RATE</h2>
+            <span class="material-symbols-outlined text-lg text-accent">verified</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-4 bg-surface-50/60">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-primary-950/75 block">RATE</span>
+              <span class="text-4xl font-black mono-num text-primary-950 mt-1 block">7%</span>
+              <div class="w-full h-2 rounded-full bg-surface-200 overflow-hidden mt-3">
+                <div class="h-full bg-accent" style="width: 7%"></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+              <div class="bg-white border border-surface-200 rounded-xl p-3">
+                <span class="text-[10px] font-bold uppercase text-primary-950/75 block">SUCCESSFUL</span>
+                <span class="text-lg font-black mono-num text-primary-950 mt-0.5 block">1</span>
+              </div>
+              <div class="bg-white border border-surface-200 rounded-xl p-3">
+                <span class="text-[10px] font-bold uppercase text-primary-950/75 block">TOTAL FINISHED</span>
+                <span class="text-lg font-black mono-num text-primary-950 mt-0.5 block">15</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Risky Customer Breakdown Card -->
+        <div class="col-span-5 bg-white border border-surface-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+          <div class="px-5 py-3.5 border-b border-surface-200 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-lg text-rose-700">warning</span>
+              <h2 class="text-xs font-black uppercase tracking-wider text-primary-950">RISKY CUSTOMER</h2>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-[11px] font-black uppercase mono-num">
+              RISKY: 93%
+            </span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-3 bg-surface-50/60">
+            <div class="grid grid-cols-4 gap-2.5">
+              <div class="bg-white border border-surface-200 rounded-xl p-2.5">
+                <span class="text-[10px] font-bold uppercase text-primary-950/75 block">RTO</span>
+                <span class="text-base font-black mono-num text-primary-950">0</span>
+              </div>
+              <div class="bg-white border border-surface-200 rounded-xl p-2.5">
+                <span class="text-[10px] font-bold uppercase text-primary-950/75 block">RTW</span>
+                <span class="text-base font-black mono-num text-rose-800">4</span>
+              </div>
+              <div class="bg-white border border-surface-200 rounded-xl p-2.5">
+                <span class="text-[9px] font-bold uppercase tracking-tight text-primary-950/75 block">CANCELLED</span>
+                <span class="text-base font-black mono-num text-rose-800">3</span>
+              </div>
+              <div class="bg-white border border-surface-200 rounded-xl p-2.5">
+                <span class="text-[10px] font-bold uppercase text-primary-950/75 block">RETURNED</span>
+                <span class="text-base font-black mono-num text-rose-800">3</span>
+              </div>
+              <div class="bg-white border border-surface-200 rounded-xl p-2.5">
+                <span class="text-[10px] font-bold uppercase text-primary-950/75 block">DROPPED OFF</span>
+                <span class="text-base font-black mono-num text-primary-950">4</span>
+              </div>
+              <div class="bg-white border border-surface-200 rounded-xl p-2.5">
+                <span class="text-[10px] font-bold uppercase text-primary-950/75 block">UNREACHABLE</span>
+                <span class="text-base font-black mono-num text-primary-950">0</span>
+              </div>
+              <div class="bg-white border border-surface-200 rounded-xl p-2.5 col-span-2">
+                <span class="text-[10px] font-bold uppercase text-primary-950/75 block">INVALID ADDRESS</span>
+                <span class="text-base font-black mono-num text-primary-950">0</span>
+              </div>
+            </div>
+
+            <div class="bg-white border border-surface-200 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs">
+              <span class="font-bold uppercase text-primary-950/80">TOTAL DELIVERY ATTEMPTS</span>
+              <span class="font-black mono-num text-primary-950 text-sm">13</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Refund & Exchange Activity Card -->
+        <div class="col-span-4 bg-white border border-surface-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+          <div class="px-5 py-3.5 border-b border-surface-200 flex items-center justify-between">
+            <h2 class="text-xs font-black uppercase tracking-wider text-primary-950">REFUND &amp; EXCHANGE ACTIVITY</h2>
+            <span class="material-symbols-outlined text-lg text-accent">swap_horiz</span>
+          </div>
+          <div class="p-5 flex-1 grid grid-cols-2 gap-3 bg-surface-50/60">
+            <div class="bg-white border border-surface-200 rounded-xl p-3.5 flex flex-col justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-primary-950/75">REFUND ORDERS</span>
+              <span class="text-lg font-black mono-num text-primary-950 mt-1">3 <span class="text-xs font-bold text-primary-950/75">(10%)</span></span>
+            </div>
+            <div class="bg-white border border-surface-200 rounded-xl p-3.5 flex flex-col justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-primary-950/75">REFUND AMOUNT</span>
+              <span class="text-lg font-black mono-num text-rose-800 mt-1">-6,269</span>
+            </div>
+            <div class="bg-white border border-surface-200 rounded-xl p-3.5 flex flex-col justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-primary-950/75">EXCHANGE ORDERS</span>
+              <span class="text-lg font-black mono-num text-primary-950 mt-1">4 <span class="text-xs font-bold text-primary-950/75">(13%)</span></span>
+            </div>
+            <div class="bg-white border border-surface-200 rounded-xl p-3.5 flex flex-col justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-primary-950/75">EXCHANGE AMOUNT</span>
+              <span class="text-lg font-black mono-num text-rose-800 mt-1">-129,781</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Row 3: Orders History Table (31 Orders) -->
+      <div class="bg-white border border-surface-200 rounded-2xl overflow-hidden shadow-sm">
+        <div class="px-6 py-4 border-b border-surface-200 flex flex-wrap items-center justify-between gap-4 bg-white">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-xl text-accent">receipt_long</span>
+            <div>
+              <h2 class="text-sm font-black uppercase tracking-wider text-primary-950">ORDERS HISTORY</h2>
+              <span id="history-count-label" class="text-[11px] font-bold uppercase text-primary-950/75 mono-num">31 ORDERS TOTAL</span>
+            </div>
+          </div>
+
+          <!-- Quick Filter Chips -->
+          <div class="inline-flex bg-surface-50 p-1 rounded-xl border border-surface-200 gap-1">
+            <button type="button" onclick="filterHistory(&#39;all&#39;, this)" class="hist-filter-btn px-3 py-1.5 rounded-lg text-[11px] font-black uppercase bg-accent text-white shadow-sm">ALL (31)</button>
+            <button type="button" onclick="filterHistory(&#39;turuq&#39;, this)" class="hist-filter-btn px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase text-primary-950/80 hover:bg-white">TURUQ (25)</button>
+            <button type="button" onclick="filterHistory(&#39;integration&#39;, this)" class="hist-filter-btn px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase text-primary-950/80 hover:bg-white">INTEGRATION (6)</button>
+            <button type="button" onclick="filterHistory(&#39;issues&#39;, this)" class="hist-filter-btn px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase text-primary-950/80 hover:bg-white">RTW / RETURNED / CANCELLED</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-surface-50 text-primary-950 uppercase text-[10px] font-black tracking-wider border-b border-surface-200">
+                <th class="py-3 px-4">ORDER #</th>
+                <th class="py-3 px-3">SOURCE</th>
+                <th class="py-3 px-3">BRAND</th>
+                <th class="py-3 px-3">STATUS</th>
+                <th class="py-3 px-3">DATE</th>
+                <th class="py-3 px-3 text-right">TOTAL</th>
+                <th class="py-3 px-4 text-right">OPEN</th>
+              </tr>
+            </thead>
+            <tbody id="orders-history-tbody" class="divide-y divide-surface-200 font-medium">
+              <!-- Populated by JS with all 31 orders -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    const CUSTOMER_ORDERS = [
+      { order: 'TQ-100646', source: 'turuq', brand: 'Pharma Care', status: 'Delivered', age: '6h ago', date: '29 Nov 5:14 PM', total: '-3026' },
+      { order: 'TQ-100130', source: 'turuq', brand: 'Glow Cosmetics', status: 'RTW', age: '9d ago', date: '20 Nov 9:31 PM', total: '-1173' },
+      { order: 'TQ-100392', source: 'turuq', brand: 'Delta Foods', status: 'Returned', age: '9d ago', date: '20 Nov 7:02 PM', total: '418' },
+      { order: 'TQ-100519', source: 'turuq', brand: 'Red Sea Sports', status: 'RTW', age: '9d ago', date: '20 Nov 1:13 AM', total: '0' },
+      { order: 'SH-100069', source: 'integration', brand: 'Baby Corner', status: 'RTW', age: '11d ago', date: '18 Nov 7:12 PM', total: '1766' },
+      { order: 'TQ-100639', source: 'turuq', brand: 'Pharma Care', status: 'RTW', age: '11d ago', date: '18 Nov 6:32 PM', total: '2171' },
+      { order: 'SH-100281', source: 'integration', brand: 'Luxury Leather', status: 'Cancelled', age: '11d ago', date: '18 Nov 5:20 AM', total: '0' },
+      { order: 'TQ-100045', source: 'turuq', brand: 'Nile Wear', status: 'Cancelled', age: '12d ago', date: '17 Nov 10:28 AM', total: '0' },
+      { order: 'TQ-100872', source: 'turuq', brand: 'Book Nook', status: 'Returned', age: '13d ago', date: '16 Nov 6:27 AM', total: '0' },
+      { order: 'SH-100248', source: 'integration', brand: 'Gardenia', status: 'Returned', age: '16d ago', date: '13 Nov 12:13 PM', total: '5453' },
+      { order: 'TQ-100284', source: 'turuq', brand: 'Baby Corner', status: 'Cancelled', age: '20d ago', date: '9 Nov 4:24 AM', total: '0' },
+      { order: 'TQ-100797', source: 'turuq', brand: 'Kitchen King', status: 'Picked Up', age: '13h ago', date: '29 Nov 10:32 AM', total: '3146' },
+      { order: 'TQ-101037', source: 'turuq', brand: 'Sound Wave', status: 'Picked Up', age: '1d ago', date: '28 Nov 6:50 AM', total: '13216' },
+      { order: 'TQ-100888', source: 'turuq', brand: 'Book Nook', status: 'Packed', age: '2d ago', date: '27 Nov 4:32 AM', total: '34384' },
+      { order: 'TQ-101012', source: 'turuq', brand: 'Gardenia', status: 'QC', age: '3d ago', date: '26 Nov 6:30 PM', total: '6894' },
+      { order: 'TQ-100677', source: 'turuq', brand: 'Auto Parts EG', status: 'Picked Up', age: '4d ago', date: '25 Nov 9:49 AM', total: '0' },
+      { order: 'TQ-100620', source: 'turuq', brand: 'Pharma Care', status: 'Processing', age: '5d ago', date: '24 Nov 6:11 AM', total: '2874' },
+      { order: 'SH-100299', source: 'integration', brand: 'Daily Market', status: 'Dropped Off', age: '5d ago', date: '24 Nov 3:11 AM', total: '0' },
+      { order: 'TQ-100417', source: 'turuq', brand: 'Delta Foods', status: 'Dropped Off', age: '6d ago', date: '23 Nov 7:17 PM', total: '532' },
+      { order: 'TQ-100441', source: 'turuq', brand: 'Pyramid Electronics', status: 'Processing', age: '6d ago', date: '23 Nov 4:00 PM', total: '0' },
+      { order: 'SH-100029', source: 'integration', brand: 'Cairo Home', status: 'Dropped Off', age: '6d ago', date: '23 Nov 4:15 AM', total: '1257' },
+      { order: 'TQ-100259', source: 'turuq', brand: 'Baby Corner', status: 'Picked Up', age: '6d ago', date: '23 Nov 1:20 AM', total: '-2881' },
+      { order: 'TQ-100908', source: 'turuq', brand: 'Pet Paradise', status: 'Out For Delivery', age: '8d ago', date: '21 Nov 5:23 PM', total: '1414' },
+      { order: 'TQ-101160', source: 'turuq', brand: 'Daily Market', status: 'Processing', age: '8d ago', date: '21 Nov 8:44 AM', total: '0' },
+      { order: 'TQ-100796', source: 'turuq', brand: 'Kitchen King', status: 'Picked Up', age: '10d ago', date: '19 Nov 11:52 AM', total: '2286' },
+      { order: 'TQ-101011', source: 'turuq', brand: 'Gardenia', status: 'Packed', age: '12d ago', date: '17 Nov 1:34 AM', total: '-129071' },
+      { order: 'SH-100088', source: 'integration', brand: 'Desert Bloom', status: 'QC', age: '13d ago', date: '16 Nov 9:23 PM', total: '0' },
+      { order: 'SH-100208', source: 'integration', brand: 'Kitchen King', status: 'QC', age: '16d ago', date: '13 Nov 6:56 AM', total: '62090' },
+      { order: 'TQ-100948', source: 'turuq', brand: 'Pet Paradise', status: 'Packed', age: '16d ago', date: '13 Nov 1:35 AM', total: '1554' },
+      { order: 'TQ-100357', source: 'turuq', brand: 'Desert Bloom', status: 'Dropped Off', age: '16d ago', date: '13 Nov 12:54 AM', total: '414' },
+      { order: 'TQ-100774', source: 'turuq', brand: 'Cotton Line', status: 'QC', age: '17d ago', date: '12 Nov 6:59 PM', total: '-2070' }
+    ];
+
+    function statusPill(status) {
+      const s = status.toUpperCase();
+      if (s === 'DELIVERED') return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      if (s === 'RTW' || s === 'RETURNED' || s === 'CANCELLED') return 'bg-rose-50 text-rose-800 border-rose-200';
+      if (s === 'DROPPED OFF') return 'bg-amber-50 text-amber-800 border-amber-200';
+      return 'bg-surface-100 text-primary-950 border-surface-200';
+    }
+
+    function renderHistory(filterType = 'all') {
+      const tbody = document.getElementById('orders-history-tbody');
+      const filtered = CUSTOMER_ORDERS.filter(o => {
+        if (filterType === 'turuq') return o.source === 'turuq';
+        if (filterType === 'integration') return o.source === 'integration';
+        if (filterType === 'issues') return ['RTW', 'Returned', 'Cancelled'].includes(o.status);
+        return true;
+      });
+
+      document.getElementById('history-count-label').textContent = `${filtered.length} OF 31 ORDERS SHOWN`;
+
+      tbody.innerHTML = filtered.map(o => {
+        const isNeg = o.total.startsWith('-');
+        return `
+          <tr class="hover:bg-surface-50 transition-colors">
+            <td class="py-3 px-4 font-black mono-num text-accent whitespace-nowrap">${o.order}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${o.source === 'turuq' ? 'bg-surface-100 text-accent border-surface-200' : 'bg-white text-primary-950 border-surface-200'}">
+                ${o.source.toUpperCase()}
+              </span>
+            </td>
+            <td class="py-3 px-3 font-extrabold uppercase text-primary-950 whitespace-nowrap">${o.brand}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase border ${statusPill(o.status)}">${o.status.toUpperCase()}</span>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="font-bold uppercase mono-num text-primary-950">${o.date}</span>
+              <span class="text-[10px] font-bold uppercase text-primary-950/75 ml-1.5">(${o.age})</span>
+            </td>
+            <td class="py-3 px-3 text-right font-black mono-num ${isNeg ? 'text-rose-800' : 'text-primary-950'} whitespace-nowrap">${o.total}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <a href="#" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-100 hover:bg-accent text-accent hover:text-white border border-surface-200 text-[10px] font-black uppercase transition-colors">
+                <span>OPEN</span>
+                <span class="material-symbols-outlined text-xs">arrow_forward</span>
+              </a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterHistory(type, btnEl) {
+      document.querySelectorAll('.hist-filter-btn').forEach(b => {
+        b.className = 'hist-filter-btn px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase text-primary-950/80 hover:bg-white';
+      });
+      btnEl.className = 'hist-filter-btn px-3 py-1.5 rounded-lg text-[11px] font-black uppercase bg-accent text-white shadow-sm';
+      renderHistory(type);
+    }
+
+    renderHistory('all');
+  </script>
+
+
+
+</body></html>

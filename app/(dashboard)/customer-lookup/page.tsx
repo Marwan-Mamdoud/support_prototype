@@ -17,6 +17,7 @@ import {
   Calendar,
   Package,
   Building2,
+  AlertTriangle,
   ArrowRight,
   Search,
 } from "lucide-react";
@@ -77,51 +78,175 @@ function CustomerLookupContent() {
       {data && (
         <>
           {/* Customer info cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-12 gap-5">
             {/* Names */}
-            <div className="border-2 border-primary rounded-2xl bg-white overflow-hidden shadow-sm">
-              <div className="bg-primary text-white px-5 py-3.5 flex items-center gap-2">
-                <User className="w-5 h-5 text-secondary" />
-                <h3 className="text-xs font-black uppercase tracking-widest">Names</h3>
+            <div className="col-span-4 border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-sm">
+              <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-white">
+                <div className="flex items-center gap-2">
+                  <User className="w-5 h-5 text-primary" />
+                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-900">NAMES</h3>
+                </div>
+                <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-900 text-[10px] font-bold uppercase mono-num">{(data.names || []).length} RECORDED</span>
               </div>
-              <div className="p-5 space-y-3">
+              <div className="p-5 space-y-3 bg-slate-50">
                 {(data.names || []).length === 0 && <Tile label={t("customerLookup.names")} value="—" />}
                 {(data.names || []).map((n: string, i: number) => (
-                  <Tile key={i} label={`Name ${i + 1}`} value={n} />
+                  <div key={i} className="bg-white border border-slate-200 rounded-xl p-3.5">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 block">NAME {i + 1}</span>
+                    <span className="text-sm font-black uppercase text-slate-900 mt-0.5 block">{n}</span>
+                  </div>
                 ))}
               </div>
             </div>
 
             {/* Addresses */}
-            <div className="border-2 border-primary rounded-2xl bg-white overflow-hidden shadow-sm">
-              <div className="bg-primary text-white px-5 py-3.5 flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-secondary" />
-                <h3 className="text-xs font-black uppercase tracking-widest">Addresses</h3>
+            <div className="col-span-8 border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-sm">
+              <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-white">
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-5 h-5 text-primary" />
+                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-900">ADDRESSES</h3>
+                </div>
+                <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-900 text-[10px] font-bold uppercase mono-num">{(data.addresses || []).length} RECORDED</span>
               </div>
-              <div className="p-5 space-y-3">
+              <div className="p-5 space-y-2.5 bg-slate-50">
                 {(data.addresses || []).length === 0 && <Tile label={t("customerLookup.addresses")} value="—" />}
                 {(data.addresses || []).map((a: string, i: number) => (
-                  <Tile key={i} label={`Address ${i + 1}`} value={a} />
+                  <div key={i} className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex items-center justify-between gap-4">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 block">ADDRESS {i + 1}</span>
+                      <span className="text-xs font-bold uppercase text-slate-900 mt-0.5 block">{a}</span>
+                    </div>
+                    {i === 0 && <span className="px-2 py-0.5 rounded bg-slate-100 text-primary text-[10px] font-bold uppercase">PRIMARY</span>}
+                  </div>
                 ))}
               </div>
             </div>
+          </div>
 
-            {/* Success rate */}
-            <div className="border-2 border-primary rounded-2xl bg-white overflow-hidden shadow-sm">
-              <div className="bg-primary text-white px-5 py-3.5 flex items-center gap-2">
-                <Percent className="w-5 h-5 text-secondary" />
-                <h3 className="text-xs font-black uppercase tracking-widest">Success Rate</h3>
+          <div className="grid grid-cols-12 gap-5">
+            {/* Success Rate */}
+            <div className="col-span-3 border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-sm flex flex-col">
+              <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                <h3 className="text-xs font-black uppercase tracking-wider text-slate-900">SUCCESS RATE</h3>
+                <Percent className="w-5 h-5 text-primary" />
               </div>
-              <div className="p-5 space-y-3.5">
-                {data.successRate?.rate != null ? (
-                  <>
-                    <Tile label={t("customerLookup.rate")} value={`${data.successRate.rate.toFixed(0)}%`} color={data.successRate.rate >= 70 ? "text-emerald-700" : data.successRate.rate >= 40 ? "text-secondary-950" : "text-rose-800"} />
-                    <Tile label={t("customerLookup.successful")} value={data.successRate.success} color="text-emerald-700" />
-                    <Tile label={t("customerLookup.totalFinished")} value={data.successRate.total} color="text-primary" />
-                  </>
-                ) : (
-                  <Tile label={t("customerLookup.rate")} value="No finished orders" color="text-primary/70" />
-                )}
+              <div className="p-5 flex-1 flex flex-col justify-between space-y-4 bg-slate-50">
+                {(() => {
+                  const finished = orders.filter((o: any) => ["delivered", "collected", "returned", "cancelled", "RTW", "RTO", "droppedOff"].includes(o.status)).length;
+                  const success = orders.filter((o: any) => ["delivered", "collected"].includes(o.status)).length;
+                  const rate = finished ? Math.round((success / finished) * 100) : 0;
+                  if (finished === 0) return <Tile label={t("customerLookup.rate")} value="No finished orders" color="text-primary/70" />;
+                  return (
+                    <>
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 block">RATE</span>
+                        <span className={`text-4xl font-black mono-num mt-1 block ${rate >= 70 ? "text-emerald-700" : rate >= 40 ? "text-secondary-950" : "text-rose-800"}`}>{rate}%</span>
+                        <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden mt-3">
+                          <div className="h-full bg-primary" style={{ width: `${rate}%` }} />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2.5 pt-2">
+                        <div className="bg-white border border-slate-200 rounded-xl p-3">
+                          <span className="text-[10px] font-bold uppercase text-slate-500 block">SUCCESSFUL</span>
+                          <span className="text-lg font-black mono-num text-slate-900 mt-0.5 block">{success}</span>
+                        </div>
+                        <div className="bg-white border border-slate-200 rounded-xl p-3">
+                          <span className="text-[10px] font-bold uppercase text-slate-500 block">TOTAL FINISHED</span>
+                          <span className="text-lg font-black mono-num text-slate-900 mt-0.5 block">{finished}</span>
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+            </div>
+
+            {/* Risky customer card */}
+            <div className="col-span-5 border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-sm flex flex-col">
+              <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="w-5 h-5 text-rose-600" />
+                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-900">RISKY CUSTOMER</h3>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-[11px] font-black uppercase mono-num">
+                  RISKY: {(() => {
+                    const risky = orders.filter((o: any) => ["RTO","RTW","cancelled","returned","droppedOff"].includes(o.status) || Object.keys(o.statusHistory || {}).some((k) => k.toLowerCase().includes("unreachable") || k.toLowerCase().includes("invalid_address"))).length;
+                    const finished = orders.filter((o: any) => ["delivered","collected","returned","cancelled","RTW","RTO","droppedOff"].includes(o.status)).length;
+                    return finished ? Math.round((risky / finished) * 100) : 0;
+                  })()}%
+                </span>
+              </div>
+              <div className="p-5 flex-1 flex flex-col justify-between space-y-3 bg-slate-50">
+                <div className="grid grid-cols-4 gap-2.5">
+                  <div className="bg-white border border-slate-200 rounded-xl p-2.5">
+                    <span className="text-[10px] font-bold uppercase text-slate-500 block">RTO</span>
+                    <span className="text-base font-black mono-num text-slate-900">{orders.filter((o: any) => o.status === "RTO").length}</span>
+                  </div>
+                  <div className="bg-white border border-slate-200 rounded-xl p-2.5">
+                    <span className="text-[10px] font-bold uppercase text-slate-500 block">RTW</span>
+                    <span className="text-base font-black mono-num text-slate-900">{orders.filter((o: any) => o.status === "RTW").length}</span>
+                  </div>
+                  <div className="bg-white border border-slate-200 rounded-xl p-2.5">
+                    <span className="text-[9px] font-bold uppercase tracking-tight text-slate-500 block">CANCELLED</span>
+                    <span className="text-base font-black mono-num text-slate-900">{orders.filter((o: any) => o.status === "cancelled").length}</span>
+                  </div>
+                  <div className="bg-white border border-slate-200 rounded-xl p-2.5">
+                    <span className="text-[10px] font-bold uppercase text-slate-500 block">RETURNED</span>
+                    <span className="text-base font-black mono-num text-slate-900">{orders.filter((o: any) => o.status === "returned").length}</span>
+                  </div>
+                  <div className="bg-white border border-slate-200 rounded-xl p-2.5">
+                    <span className="text-[10px] font-bold uppercase text-slate-500 block">DROPPED OFF</span>
+                    <span className="text-base font-black mono-num text-slate-900">{orders.filter((o: any) => o.status === "droppedOff").length}</span>
+                  </div>
+                  <div className="bg-white border border-slate-200 rounded-xl p-2.5">
+                    <span className="text-[10px] font-bold uppercase text-slate-500 block">UNREACHABLE</span>
+                    <span className="text-base font-black mono-num text-slate-900">{orders.filter((o: any) => Object.keys(o.statusHistory || {}).some((k) => k.toLowerCase().includes("unreachable"))).length}</span>
+                  </div>
+                  <div className="bg-white border border-slate-200 rounded-xl p-2.5 col-span-2">
+                    <span className="text-[10px] font-bold uppercase text-slate-500 block">INVALID ADDRESS</span>
+                    <span className="text-base font-black mono-num text-slate-900">{orders.filter((o: any) => Object.keys(o.statusHistory || {}).some((k) => k.toLowerCase().includes("invalid_address")) || (o.statusHistory?.invalid_address != null)).length}</span>
+                  </div>
+                </div>
+
+                <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs">
+                  <span className="font-bold uppercase text-slate-600">TOTAL DELIVERY ATTEMPTS</span>
+                  <span className="font-black mono-num text-slate-900 text-sm">{orders.reduce((s: number, o: any) => s + (o.deliveryAttempts || 0), 0)}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Refund & exchange activity */}
+            <div className="col-span-4 border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-sm flex flex-col">
+              <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                <h3 className="text-xs font-black uppercase tracking-wider text-slate-900">REFUND & EXCHANGE ACTIVITY</h3>
+                <FileText className="w-5 h-5 text-slate-500" />
+              </div>
+              <div className="p-5 flex-1 grid grid-cols-2 gap-3 bg-slate-50">
+                {(() => {
+                  const total = orders.length || 1;
+                  const refunds = orders.filter((o: any) => o.type === "REFUND");
+                  const exchanges = orders.filter((o: any) => o.type === "EXCHANGE");
+                  return (
+                    <>
+                      <div className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">REFUND ORDERS</span>
+                        <span className="text-lg font-black mono-num text-slate-900 mt-1">{refunds.length} <span className="text-xs font-bold text-slate-500">({Math.round((refunds.length / total) * 100)}%)</span></span>
+                      </div>
+                      <div className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">REFUND AMOUNT</span>
+                        <span className="text-lg font-black mono-num text-rose-700 mt-1">{refunds.reduce((s: number, o: any) => s + (o.total || 0), 0)}</span>
+                      </div>
+                      <div className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">EXCHANGE ORDERS</span>
+                        <span className="text-lg font-black mono-num text-slate-900 mt-1">{exchanges.length} <span className="text-xs font-bold text-slate-500">({Math.round((exchanges.length / total) * 100)}%)</span></span>
+                      </div>
+                      <div className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">EXCHANGE AMOUNT</span>
+                        <span className="text-lg font-black mono-num text-slate-900 mt-1">{exchanges.reduce((s: number, o: any) => s + (o.total || 0), 0)}</span>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </div>
           </div>

@@ -132,6 +132,10 @@ export async function GET(req: NextRequest) {
   if (card === "status_QC") { filter.status = "QC"; }
   if (card === "status_RTW") { filter.status = "RTW"; }
   if (card === "status_RTO") { filter.status = "RTO"; }
+  if (card === "status_packed") { filter.status = "packed"; }
+  if (card === "status_out_of_stock") { filter.status = "outOfStock"; }
+  if (card === "status_closed_returns" || card === "status_returned_dropped") { filter.status = { $in: ["RTO", "RTW", "droppedOff"] }; }
+  if (card === "repeat_delivery_orders" || card === "multiple_delivery_attempts") { filter.deliveryAttempts = { $gt: 1 }; }
   if (card === "cancelled_received") {
     filter.status = "cancelled";
     filter.$or = [
@@ -260,7 +264,7 @@ export async function POST(req: NextRequest) {
     courierId: null,
     courierNotes: "",
     deliveryAttempts: 0,
-    deliveryAttemptTimestamps: {},
+    deliveryAttemptTimestamps: [],
     trackingNumber: null,
     currentLocation: defaultLocation,
     refundAmount: Number(refundAmount || 0),

@@ -138,31 +138,8 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ model: st
     newFlags.push({ type: "invalid_phone_number", note: "Phone failed validation", reportedByRole: "system", reportedByUser: "system", reportedAt: new Date(), state: "open" });
   }
 
-  // address_update_required: governorate changed but address not updated in same request
   const govChanged = changedFields.some((c) => c.field === "customerGovernorate");
   const addrChanged = body.customerAddress !== undefined;
-  if (govChanged && !addrChanged && !hasOpenFlag("address_update_required")) {
-    newFlags.push({ type: "address_update_required", note: "Governorate changed without address update", reportedByRole: "system", reportedByUser: "system", reportedAt: new Date(), state: "open" });
-  }
-
-  // courier_finance_alert: finance data changed while location is with courier
-  const financeFields = ["subtotal", "shippingFees", "total", "paymentMethod", "paymentStatus"];
-  const financeChanged = financeFields.some((f) => body[f] !== undefined);
-  if (financeChanged && (order as any).currentLocation === "with_courier" && !hasOpenFlag("courier_finance_alert")) {
-    newFlags.push({ type: "courier_finance_alert", note: "Finance updated while order with courier", reportedByRole: "system", reportedByUser: "system", reportedAt: new Date(), state: "open" });
-  }
-
-  // Auto-resolve: if address updated now, resolve open address_update_required flags
-  if (addrChanged) {
-    for (const f of order.issueFlags || []) {
-      if (f.type === "address_update_required" && f.state === "open") {
-        f.state = "resolved";
-        f.resolvedBy = "system";
-        f.resolvedAt = new Date();
-        f.resolveNote = "Address updated";
-      }
-    }
-  }
 
   if (body.products !== undefined) {
     const oldProducts = (order as any).products || [];
@@ -218,22 +195,20 @@ export async function PATCH(req: NextRequest, ctx: { params: Promise<{ model: st
   // Phone triggers
   if (trigPhoneChanged) {
     if (["packed", "pickedUp", "processing", "postponed"].includes(status)) {
-      pushTrig("reprint_bill_of_lading", "Phone updated");
+      pushTrig("reprint_waybill", "Phone updated");
     }
     if (status === "outForDelivery") {
-      pushTrig("reprint_bill_of_lading", "Phone updated at out for delivery");
-      pushTrig("courier_phone_alert", "Update courier with new phone number");
+      pushTrig("reprint_waybill", "Phone updated at out for delivery");
     }
   }
 
   // Address triggers
   if (trigAddress) {
     if (["packed", "pickedUp", "processing", "postponed"].includes(status)) {
-      pushTrig("reprint_bill_of_lading", "Address updated");
+      pushTrig("reprint_waybill", "Address updated");
     }
     if (status === "outForDelivery") {
-      pushTrig("reprint_bill_of_lading", "Address updated at out for delivery");
-      pushTrig("courier_address_alert", "Update courier with new address");
+      pushTrig("reprint_waybill", "Address updated at out for delivery");
     }
   }
 

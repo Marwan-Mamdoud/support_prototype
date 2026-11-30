@@ -231,20 +231,46 @@ function buildStatusPath(status: string, serviceScheme: string, isRefund: boolea
   return { path, location };
 }
 
-function buildHistory(status: string, baseDate: Date, serviceScheme: string, isRefund: boolean = false): { history: Record<string, string>; lastChanged: Date; location: string | null } {
-  const { path, location } = buildStatusPath(status, serviceScheme, isRefund);
+function buildHistory(status: string, baseDate: Date, serviceScheme: string, isRefund: boolean = false): { history: Record<string, string>; lastChanged: Date; location: string | null; deliveryAttempts: number; attemptTimestamps: string[] } {
+  const { path: basePath, location } = buildStatusPath(status, serviceScheme, isRefund);
+
+  // number of delivery attempts = number of outForDelivery occurrences in the path
+  let n = 0;
+  if (basePath.includes("outForDelivery")) {
+    if (["cancelled", "unreachable", "postponed"].includes(status)) n = rndInt(1, 3);
+    else n = 1;
+  }
+
+  // rebuild path repeating processing -> outForDelivery for extra attempts
+  let path = basePath;
+  if (n > 1) {
+    const idx = basePath.indexOf("outForDelivery");
+    const before = basePath.slice(0, idx + 1);
+    const after = basePath.slice(idx + 1);
+    const repeated: string[] = [];
+    for (let i = 2; i <= n; i++) repeated.push("processing", "outForDelivery");
+    path = [...before, ...repeated, ...after];
+  }
+
   const dedup: string[] = [];
   for (const s of path) if (dedup[dedup.length - 1] !== s) dedup.push(s);
 
   const history: Record<string, string> = {};
+  const counts: Record<string, number> = {};
+  const attemptTimestamps: string[] = [];
   const totalSpanHours = rndInt(24, 240);
   const stepHours = totalSpanHours / Math.max(1, dedup.length);
   dedup.forEach((s, idx) => {
+    counts[s] = (counts[s] || 0) + 1;
+    const key = counts[s] === 1 ? s : s + counts[s];
     const d = new Date(baseDate.getTime() - (dedup.length - 1 - idx) * stepHours * 60 * 60 * 1000);
-    history[s] = d.toISOString();
+    const iso = d.toISOString();
+    history[key] = iso;
+    if (s === "outForDelivery") attemptTimestamps.push(iso);
   });
-  const lastChanged = history[status] ? new Date(history[status]) : baseDate;
-  return { history, lastChanged, location };
+  const keys = Object.keys(history);
+  const lastChanged = keys.length ? new Date(history[keys[keys.length - 1]]) : baseDate;
+  return { history, lastChanged, location, deliveryAttempts: n, attemptTimestamps };
 }
 
 async function main() {
@@ -417,7 +443,7 @@ async function main() {
     if (makeStale) baseDate = daysAgo(rndInt(3, 6));
 
     const isRefund = orderType === "REFUND";
-    const { history, lastChanged, location } = buildHistory(status, baseDate, serviceScheme, isRefund);
+    const { history, lastChanged, location, deliveryAttempts, attemptTimestamps } = buildHistory(status, baseDate, serviceScheme, isRefund);
     const createdAt = new Date(history["pending"] || baseDate.toISOString());
 
     // Courier assignment
@@ -495,6 +521,7 @@ async function main() {
     const eligibleStaff = staff.filter((s: any) => s.role === "SUPER" || (s.assignedBrandIds || []).some((id: any) => String(id) === String(client._id)));
     const creator = eligibleStaff.length ? rnd(eligibleStaff) : superAccount;
 
+    const deliveryAttemptTimestamps = attemptTimestamps.map((iso) => new Date(iso));
     const orderDoc: any = {
       oid: model2 === "turuq" ? oid("TQ", turuqSeq++) : oid("SH", intSeq++),
       clientId: client._id,
@@ -518,8 +545,8 @@ async function main() {
       notes: Math.random() < 0.25 ? "Handle with care" : "",
       courierId,
       courierNotes: "",
-      deliveryAttempts: ["cancelled", "unreachable", "postponed"].includes(status) ? rndInt(0, 3) : 0,
-      deliveryAttemptTimestamps: {},
+      deliveryAttempts,
+      deliveryAttemptTimestamps,
       trackingNumber,
       currentLocation: location,
       hasOpenIssue: false,
@@ -580,6 +607,12 @@ async function main() {
       }
     }
 
+    // Align deliveryAttempts with the (possibly narrowed) final statusHistory
+    const _finalHist = orderDoc.statusHistory as Record<string, string>;
+    const _ofdKeys = Object.keys(_finalHist || {}).filter((k) => /^outForDelivery\d*$/.test(k));
+    orderDoc.deliveryAttempts = _ofdKeys.length;
+    orderDoc.deliveryAttemptTimestamps = _ofdKeys.map((k) => new Date(_finalHist[k]));
+
     const Model = model2 === "turuq" ? TuruqOrder : IntegrationOrder;
     const created = await Model.create(orderDoc);
     ordersCreated.push({ model: model2, id: created._id, status, clientId: client._id });
@@ -594,13 +627,11 @@ async function main() {
 
     if (Math.random() < 0.1 && flagsToCreate.length === 0) {
       const types = ISSUE_FLAG_TYPES.filter((t) => t !== "invalid_address" && t !== "invalid_phone_number");
-      const reporters: any[] = ["brand", "warehouse", "distribution_center", "support"];
-      const reporter = rnd(reporters);
       flagsToCreate.push({
         type: rnd(types),
         note: "Seeded flag",
-        reportedByRole: reporter,
-        reportedByUser: reporter,
+        reportedByRole: "system",
+        reportedByUser: "system",
         reportedAt: daysAgo(rndInt(0, 10)),
         state: "open",
       });
@@ -646,6 +677,12 @@ async function main() {
       const client = clientDocs.find((c: any) => String(c._id) === String(doc.clientId));
       doc.currentLocation = client?.serviceScheme === "WAREHOUSE" ? "warehouse" : "brand_storage";
     }
+    // Align deliveryAttempts with the narrowed statusHistory
+    const _narrowedOfd = Object.keys(h).filter((k) => /^outForDelivery\d*$/.test(k));
+    doc.deliveryAttempts = _narrowedOfd.length;
+    doc.deliveryAttemptTimestamps = _narrowedOfd.map((k) => new Date(h[k]));
+    doc.markModified("statusHistory");
+    doc.markModified("deliveryAttemptTimestamps");
     await doc.save();
     cbdCount++;
   }

@@ -28,17 +28,16 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ model: str
   const status = order.status;
   const trigFlags: string[] = [];
   if (["packed", "pickedUp", "processing", "postponed"].includes(status)) {
-    trigFlags.push("reprint_bill_of_lading");
+    trigFlags.push("reprint_waybill");
   }
   if (status === "outForDelivery") {
-    if (!trigFlags.includes("reprint_bill_of_lading")) trigFlags.push("reprint_bill_of_lading");
-    trigFlags.push("courier_address_alert");
+    if (!trigFlags.includes("reprint_waybill")) trigFlags.push("reprint_waybill");
   }
   const hasOpenFlag = (t: string) => (order.issueFlags || []).some((f: any) => f.type === t && f.state === "open");
   const newTrig: any[] = [];
   for (const ft of trigFlags) {
     if (!hasOpenFlag(ft)) {
-      newTrig.push({ type: ft, note: ft === "courier_address_alert" ? "Update courier with new address" : "Address updated", reportedByRole: "system", reportedByUser: "system", reportedAt: new Date(), state: "open" });
+      newTrig.push({ type: ft, note: "Address updated", reportedByRole: "system", reportedByUser: "system", reportedAt: new Date(), state: "open" });
     }
   }
 

@@ -133,18 +133,18 @@ export function OrderCard({ order, model, onClose }: any) {
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-[11px]">
+        <div className="flex flex-col gap-2 mt-4 text-[11px]">
           <div className="bg-white rounded-lg px-3 py-2 border border-slate-200 flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
               <Calendar className="w-3 h-3" /> Last Change
             </span>
-            <span className="font-semibold text-slate-900 mono-num">{formatDate(order.lastStatusChangedAt).toUpperCase()}</span>
+            <span className="font-semibold text-slate-900 mono-num">{formatDate(order.lastStatusChangedAt).toUpperCase()} · {timeAgo(order.lastStatusChangedAt)}</span>
           </div>
           <div className="bg-white rounded-lg px-3 py-2 border border-slate-200 flex items-center justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
               <Clock className="w-3 h-3" /> Created
             </span>
-            <span className="font-semibold text-slate-900 mono-num">{formatDate(order.createdAt).toUpperCase()}</span>
+            <span className="font-semibold text-slate-900 mono-num">{formatDate(order.createdAt).toUpperCase()} · {timeAgo(order.createdAt)}</span>
           </div>
         </div>
       </div>
@@ -319,12 +319,13 @@ export function OrderCard({ order, model, onClose }: any) {
               <div className="p-4">
                 <ul className="space-y-2">
                   {Object.entries(order.statusHistory || {})
+                    .map(([k, v]: any) => [String(k).replace(/\d+$/, ""), v, k])
                     .sort((a: any, b: any) => new Date(a[1]).getTime() - new Date(b[1]).getTime())
-                    .map(([s, d]: any) => {
+                    .map(([s, d, key]: any) => {
                       const showCourier = ["pickedUp", "outForDelivery", "RTW", "RTO"].includes(s) && order.courier;
                       const courierName = showCourier ? String(order.courier.name).toUpperCase() : null;
                       return (
-                        <li key={s} className="flex justify-between items-center border-b border-slate-100 pb-2 last:border-0 gap-3">
+                        <li key={key} className="flex justify-between items-center border-b border-slate-100 pb-2 last:border-0 gap-3">
                           <div>
                             <div className="font-semibold text-sm text-slate-900 uppercase">{humanize(s)}</div>
                             {courierName && <div className="text-xs text-slate-500 uppercase">{courierName}</div>}

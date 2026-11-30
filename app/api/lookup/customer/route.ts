@@ -39,8 +39,8 @@ export async function GET(req: NextRequest) {
   const cMap = new Map(clients.map((c: any) => [String(c._id), c]));
 
   const orders = [
-    ...turuq.map((o: any) => ({ id: String(o._id), source: "turuq", oid: o.oid, brand: cMap.get(String(o.clientId))?.companyName, status: o.status, date: o.createdAt, total: o.total })),
-    ...integration.map((o: any) => ({ id: String(o._id), source: "integration", oid: o.oid, brand: cMap.get(String(o.clientId))?.companyName, status: o.status, date: o.createdAt, total: o.total })),
+    ...turuq.map((o: any) => ({ id: String(o._id), source: "turuq", oid: o.oid, brand: cMap.get(String(o.clientId))?.companyName, status: o.status, date: o.createdAt, total: o.total, type: o.type || "NORMAL", statusHistory: o.statusHistory || {}, deliveryAttempts: o.deliveryAttempts || 0 })),
+    ...integration.map((o: any) => ({ id: String(o._id), source: "integration", oid: o.oid, brand: cMap.get(String(o.clientId))?.companyName, status: o.status, date: o.createdAt, total: o.total, type: o.type || "NORMAL", statusHistory: o.statusHistory || {}, deliveryAttempts: o.deliveryAttempts || 0 })),
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return NextResponse.json({

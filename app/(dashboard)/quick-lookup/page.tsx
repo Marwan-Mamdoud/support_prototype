@@ -83,7 +83,7 @@ function QuickLookupContent() {
         const trackingUrl = carrierTrackingUrl(carrier, order.trackingNumber);
         const model = order.source;
         const audit = order.audit || [];
-        const timelineStatuses = Object.entries(order.statusHistory || {}).sort((a: any, b: any) => new Date(a[1]).getTime() - new Date(b[1]).getTime());
+        const timelineStatuses = Object.entries(order.statusHistory || {}).map(([k, v]: any) => [String(k).replace(/\d+$/, ""), v, k]).sort((a: any, b: any) => new Date(a[1]).getTime() - new Date(b[1]).getTime());
 
         return (
           <div key={order.id} className="space-y-6">
@@ -327,12 +327,12 @@ function QuickLookupContent() {
                   </div>
                   <div className="p-6">
                     <div className="relative pl-8 space-y-6 before:content-[''] before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-200">
-                      {timelineStatuses.map(([s, d]: any) => {
+                      {timelineStatuses.map(([s, d, key]: any) => {
                         const courierName = ["pickedUp", "outForDelivery", "RTW", "RTO"].includes(s) && order.courier
                           ? String(order.courier.name).toUpperCase()
                           : null;
                         return (
-                          <div key={s} className="relative flex items-center justify-between bg-surface-50 p-4 rounded-xl border border-surface-200">
+                          <div key={key} className="relative flex items-center justify-between bg-surface-50 p-4 rounded-xl border border-surface-200">
                             <span className={`absolute -left-7 w-4 h-4 rounded-full border-2 border-white shadow ${statusDotColor(s)}`}></span>
                             <div>
                               <div className="text-xs font-black uppercase text-primary">{humanize(s)}</div>

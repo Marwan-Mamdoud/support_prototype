@@ -32,21 +32,10 @@ export const SUCCESS_STATUSES: ReadonlySet<OrderStatus> = new Set(["delivered", 
 export const FAILED_STATUSES: ReadonlySet<OrderStatus> = new Set(["returned", "cancelled", "RTW", "RTO"]);
 
 export const ISSUE_FLAG_TYPES = [
-  "ticket",
-  "return_missing_items",
-  "return_wrong_items",
   "invalid_address",
   "invalid_phone_number",
-  "delayed_shipment",
-  "defective_items",
   "outOfStock",
-  "address_update_required",
-  "courier_finance_alert",
-  "reprint_bill_of_lading",
-  "courier_products_alert",
-  "courier_phone_alert",
-  "courier_address_alert",
-  "other",
+  "reprint_waybill",
 ] as const;
 export type IssueFlagType = (typeof ISSUE_FLAG_TYPES)[number];
 

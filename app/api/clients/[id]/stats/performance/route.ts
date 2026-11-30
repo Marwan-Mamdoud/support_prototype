@@ -39,25 +39,29 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   }
 
   // orders over time by source
-  const overTime: Record<string, { turuq: number; integration: number }> = {};
+  const overTime: Record<string, { turuq: number; integration: number; created: number; delivered: number; failed: number }> = {};
   const statusDist: Record<string, number> = {};
   let delivered = 0, returned = 0, cancelled = 0;
   for (const o of turuq) {
     const b = bucket(new Date((o as any).createdAt));
-    overTime[b] = overTime[b] || { turuq: 0, integration: 0 };
+    overTime[b] = overTime[b] || { turuq: 0, integration: 0, created: 0, delivered: 0, failed: 0 };
     overTime[b].turuq++;
+    overTime[b].created++;
     statusDist[(o as any).status] = (statusDist[(o as any).status] || 0) + 1;
-    if ((o as any).status === "delivered" || (o as any).status === "collected") delivered++;
+    if ((o as any).status === "delivered" || (o as any).status === "collected") { delivered++; overTime[b].delivered++; }
     if ((o as any).status === "returned") returned++;
+    if (["cancelled","returned","RTW","RTO","droppedOff"].includes((o as any).status)) { overTime[b].failed++; }
     if ((o as any).status === "cancelled") cancelled++;
   }
   for (const o of integration) {
     const b = bucket(new Date((o as any).createdAt));
-    overTime[b] = overTime[b] || { turuq: 0, integration: 0 };
+    overTime[b] = overTime[b] || { turuq: 0, integration: 0, created: 0, delivered: 0, failed: 0 };
     overTime[b].integration++;
+    overTime[b].created++;
     statusDist[(o as any).status] = (statusDist[(o as any).status] || 0) + 1;
-    if ((o as any).status === "delivered" || (o as any).status === "collected") delivered++;
+    if ((o as any).status === "delivered" || (o as any).status === "collected") { delivered++; overTime[b].delivered++; }
     if ((o as any).status === "returned") returned++;
+    if (["cancelled","returned","RTW","RTO","droppedOff"].includes((o as any).status)) { overTime[b].failed++; }
     if ((o as any).status === "cancelled") cancelled++;
   }
 
