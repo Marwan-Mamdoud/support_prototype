@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 
 const goodFinished = ["delivered", "collected"];
-const badFinished = ["returned", "RTW", "RTO", "cancelled"];
+const badFinished = ["returned", "RTW", "RTO", "cancelled", "terminated"];
 
 function CustomerLookupContent() {
   const { t } = useLanguage();
@@ -132,7 +132,7 @@ function CustomerLookupContent() {
               </div>
               <div className="p-5 flex-1 flex flex-col justify-between space-y-4 bg-slate-50">
                 {(() => {
-                  const finished = orders.filter((o: any) => ["delivered", "collected", "returned", "cancelled", "RTW", "RTO", "droppedOff"].includes(o.status)).length;
+                  const finished = orders.filter((o: any) => ["delivered", "collected", "returned", "cancelled", "terminated", "RTW", "RTO", "droppedOff"].includes(o.status)).length;
                   const success = orders.filter((o: any) => ["delivered", "collected"].includes(o.status)).length;
                   const rate = finished ? Math.round((success / finished) * 100) : 0;
                   if (finished === 0) return <Tile label={t("customerLookup.rate")} value="No finished orders" color="text-primary/70" />;
@@ -170,8 +170,8 @@ function CustomerLookupContent() {
                 </div>
                 <span className="px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-[11px] font-black uppercase mono-num">
                   RISKY: {(() => {
-                    const risky = orders.filter((o: any) => ["RTO","RTW","cancelled","returned","droppedOff"].includes(o.status) || Object.keys(o.statusHistory || {}).some((k) => k.toLowerCase().includes("unreachable") || k.toLowerCase().includes("invalid_address"))).length;
-                    const finished = orders.filter((o: any) => ["delivered","collected","returned","cancelled","RTW","RTO","droppedOff"].includes(o.status)).length;
+                    const risky = orders.filter((o: any) => ["RTO","RTW","cancelled","terminated","returned","droppedOff"].includes(o.status) || Object.keys(o.statusHistory || {}).some((k) => k.toLowerCase().includes("unreachable") || k.toLowerCase().includes("invalid_address"))).length;
+                    const finished = orders.filter((o: any) => ["delivered","collected","returned","cancelled","terminated","RTW","RTO","droppedOff"].includes(o.status)).length;
                     return finished ? Math.round((risky / finished) * 100) : 0;
                   })()}%
                 </span>

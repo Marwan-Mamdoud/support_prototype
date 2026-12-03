@@ -14,7 +14,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { OrderCard } from "@/components/OrderCard";
 import { StaleOrdersPanel } from "@/components/StaleOrdersPanel";
 
-const STATUSES = ["pending","processing","packed","QC","pickedUp","droppedOff","outForDelivery","postponed","outOfStock","delivered","collected","returned","RTW","RTO","cancelled"];
+const STATUSES = ["pending","processing","packed","QC","pickedUp","droppedOff","outForDelivery","postponed","outOfStock","delivered","collected","returned","RTW","RTO","cancelled","terminated"];
 
 function OrdersPageContent() {
   const { brandPreview } = useBrandPreview();
@@ -104,7 +104,7 @@ function OrdersPageContent() {
   const { data: countsData } = useQuery({
     queryKey: ["orders", "counts", model],
     queryFn: async () => {
-      const keys = ["waiting_decision", "open_issues", "out_of_stock_with_stock", "pending_over_36h", "processing_over_2d", "cancelled_over_2d", "returned_over_2d", "out_for_delivery_over_2d", "status_pending", "status_processing", "status_out_for_delivery", "status_cancelled", "status_returned", "status_postponed", "status_QC", "status_RTW", "status_RTO", "cancelled_received", "cancelled_not_received", "status_packed", "status_out_of_stock", "status_closed_returns", "repeat_delivery_orders"];
+      const keys = ["waiting_decision", "open_issues", "out_of_stock_with_stock", "pending_over_36h", "processing_over_2d", "cancelled_over_2d", "returned_over_2d", "out_for_delivery_over_3d", "out_for_delivery_over_7d", "status_pending", "status_processing", "status_out_for_delivery", "status_cancelled", "status_returned", "status_postponed", "status_QC", "status_RTW", "status_RTO", "status_terminated", "status_packed", "status_out_of_stock", "status_closed_returns", "repeat_delivery_orders"];
       const results = await Promise.all(keys.map((k) => fetch(`/api/orders?model=${model}&card=${k}&limit=1`).then((r) => r.json())));
       return keys.reduce((acc: any, k, i) => { acc[k] = results[i]?.total ?? 0; return acc; }, {});
     },
@@ -116,18 +116,18 @@ function OrdersPageContent() {
   const processingOver2dCount = countsData?.processing_over_2d ?? 0;
   const cancelledOver2dCount = countsData?.cancelled_over_2d ?? 0;
   const returnedOver2dCount = countsData?.returned_over_2d ?? 0;
-  const outForDeliveryOver2dCount = countsData?.out_for_delivery_over_2d ?? 0;
+  const outForDeliveryOver3dCount = countsData?.out_for_delivery_over_3d ?? 0;
+  const outForDeliveryOver7dCount = countsData?.out_for_delivery_over_7d ?? 0;
   const statusPendingCount = countsData?.status_pending ?? 0;
   const statusProcessingCount = countsData?.status_processing ?? 0;
   const statusOutForDeliveryCount = countsData?.status_out_for_delivery ?? 0;
   const statusCancelledCount = countsData?.status_cancelled ?? 0;
+  const statusTerminatedCount = countsData?.status_terminated ?? 0;
   const statusReturnedCount = countsData?.status_returned ?? 0;
   const statusPostponedCount = countsData?.status_postponed ?? 0;
   const statusQCCount = countsData?.status_QC ?? 0;
   const statusRTWCount = countsData?.status_RTW ?? 0;
   const statusRTOCount = countsData?.status_RTO ?? 0;
-  const cancelledReceivedCount = countsData?.cancelled_received ?? 0;
-  const cancelledNotReceivedCount = countsData?.cancelled_not_received ?? 0;
   const statusPackedCount = countsData?.status_packed ?? 0;
   const statusOutOfStockCount = countsData?.status_out_of_stock ?? 0;
   const statusClosedReturnsCount = countsData?.status_closed_returns ?? 0;
@@ -167,7 +167,8 @@ function OrdersPageContent() {
             { key: "processing_over_2d", label: t("ordersPage.processingOver2d"), value: processingOver2dCount, color: "blue", tooltip: t("ordersPage.tooltipProcessingOver2d") },
             { key: "cancelled_over_2d", label: t("ordersPage.cancelledOver2d"), value: cancelledOver2dCount, color: "rose", tooltip: t("ordersPage.tooltipCancelledOver2d") },
             { key: "returned_over_2d", label: t("ordersPage.returnedOver2d"), value: returnedOver2dCount, color: "purple", tooltip: t("ordersPage.tooltipReturnedOver2d") },
-            { key: "out_for_delivery_over_2d", label: t("ordersPage.outForDeliveryOver2d"), value: outForDeliveryOver2dCount, color: "blue", tooltip: t("ordersPage.tooltipOutForDeliveryOver2d") },
+            { key: "out_for_delivery_over_3d", label: t("ordersPage.outForDeliveryOver3d"), value: outForDeliveryOver3dCount, color: "blue", tooltip: t("ordersPage.tooltipOutForDeliveryOver3d") },
+            { key: "out_for_delivery_over_7d", label: t("ordersPage.outForDeliveryOver7d"), value: outForDeliveryOver7dCount, color: "blue", tooltip: t("ordersPage.tooltipOutForDeliveryOver7d") },
           ].map((c) => (
             <button
               key={c.key}
@@ -198,8 +199,7 @@ function OrdersPageContent() {
             { key: "status_packed", label: t("ordersPage.statusPacked"), value: statusPackedCount, color: "text-indigo-600" },
             { key: "status_out_of_stock", label: t("ordersPage.statusOutOfStock"), value: statusOutOfStockCount, color: "text-amber-600" },
             { key: "status_cancelled", label: t("ordersPage.statusCancelled"), value: statusCancelledCount, color: "text-rose-600" },
-            { key: "cancelled_received", label: t("ordersPage.cancelledReceived"), value: cancelledReceivedCount, color: "text-rose-600" },
-            { key: "cancelled_not_received", label: t("ordersPage.cancelledNotReceived"), value: cancelledNotReceivedCount, color: "text-rose-600" },
+            { key: "status_terminated", label: "Terminated", value: statusTerminatedCount, color: "text-rose-600" },
             { key: "status_returned", label: t("ordersPage.statusReturned"), value: statusReturnedCount, color: "text-purple-600" },
             { key: "status_closed_returns", label: t("ordersPage.statusClosedReturns"), value: statusClosedReturnsCount, color: "text-purple-600", desc: "RTO · RTW · Dropped off" },
             { key: "repeat_delivery_orders", label: t("ordersPage.repeatDeliveryOrders"), value: repeatDeliveryOrdersCount, color: "text-blue-600" },
@@ -400,7 +400,7 @@ function OrdersPageContent() {
                     const carrier = detectCarrier(o.courier?.name);
                     const openFlag = (o.issueFlags || []).find((f: any) => f.state === "open");
                     const goodFinished = ["delivered", "collected"].includes(o.status);
-                    const badFinished = ["returned", "RTW", "RTO", "cancelled"].includes(o.status);
+                    const badFinished = ["returned", "RTW", "RTO", "cancelled", "terminated"].includes(o.status);
                     const rowClass = goodFinished
                       ? "bg-white hover:bg-slate-50 border-l-2 border-l-slate-300 cursor-pointer"
                       : badFinished

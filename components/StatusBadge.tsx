@@ -14,6 +14,7 @@ const colors: Record<string, string> = {
   RTW: "bg-rose-100 text-rose-700 border-rose-200",
   RTO: "bg-rose-100 text-rose-700 border-rose-200",
   cancelled: "bg-red-100 text-red-700 border-red-200",
+  terminated: "bg-slate-100 text-slate-700 border-slate-200",
   packed: "bg-slate-100 text-slate-700 border-slate-200",
   QC: "bg-slate-100 text-slate-700 border-slate-200",
   droppedOff: "bg-cyan-100 text-cyan-700 border-cyan-200",

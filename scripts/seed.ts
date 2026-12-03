@@ -144,6 +144,7 @@ const statusDistribution: Record<string, number> = {
   RTW: 6,
   RTO: 9,
   cancelled: 17,
+  terminated: 8,
   packed: 3,
   QC: 3,
   droppedOff: 2,
@@ -221,10 +222,17 @@ function buildStatusPath(status: string, serviceScheme: string, isRefund: boolea
 
   if (status === "cancelled") {
     path.push("cancelled");
-    // location keeps the last meaningful location
     if (path.includes("processing")) location = "distribution_center";
     else if (path.includes("pickedUp")) location = "with_courier";
     else location = serviceScheme === "WAREHOUSE" ? "warehouse" : "brand_storage";
+    return { path, location };
+  }
+
+  if (status === "terminated") {
+    // no pickedUp / outForDelivery: customer never reached
+    path.pop(); // remove any leading pickedUp pushed above
+    path.push("terminated");
+    location = serviceScheme === "WAREHOUSE" ? "warehouse" : "brand_storage";
     return { path, location };
   }
 
@@ -783,6 +791,24 @@ async function main() {
       body: `Fields changed for order TQ-${100000 + i}`,
       createdAt: daysAgo(rndInt(0, 10)),
     });
+  }
+
+  // Convert cancelled-before-progression orders to terminated (per resolveCancellationStatus)
+  const { resolveCancellationStatus } = await import("../lib/rules/terminated");
+  for (const coll of [TuruqOrder, IntegrationOrder]) {
+    const candidates = await coll.find({ status: "cancelled" }).lean();
+    for (const o of candidates) {
+      const hist: Record<string, string> = { ...((o as any).statusHistory || {}) };
+      const _finalStatus = resolveCancellationStatus("cancelled", hist, (o as any).type || "NORMAL");
+      if (_finalStatus !== "cancelled") {
+        const _ck = Object.keys(hist).filter((k) => k.replace(/\d+$/, "") === "cancelled").sort().pop();
+        if (_ck) { hist[_finalStatus] = hist[_ck]; delete hist[_ck]; }
+        await coll.updateOne(
+          { _id: (o as any)._id },
+          { $set: { status: _finalStatus, statusHistory: hist, lastStatusChangedAt: new Date(hist[_finalStatus] || (o as any).lastStatusChangedAt) } }
+        );
+      }
+    }
   }
 
   console.log("SEED COMPLETE");

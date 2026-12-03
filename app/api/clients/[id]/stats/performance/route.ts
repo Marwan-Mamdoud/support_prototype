@@ -50,7 +50,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     statusDist[(o as any).status] = (statusDist[(o as any).status] || 0) + 1;
     if ((o as any).status === "delivered" || (o as any).status === "collected") { delivered++; overTime[b].delivered++; }
     if ((o as any).status === "returned") returned++;
-    if (["cancelled","returned","RTW","RTO","droppedOff"].includes((o as any).status)) { overTime[b].failed++; }
+    if (["cancelled","terminated","returned","RTW","RTO","droppedOff"].includes((o as any).status)) { overTime[b].failed++; }
     if ((o as any).status === "cancelled") cancelled++;
   }
   for (const o of integration) {
@@ -61,7 +61,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     statusDist[(o as any).status] = (statusDist[(o as any).status] || 0) + 1;
     if ((o as any).status === "delivered" || (o as any).status === "collected") { delivered++; overTime[b].delivered++; }
     if ((o as any).status === "returned") returned++;
-    if (["cancelled","returned","RTW","RTO","droppedOff"].includes((o as any).status)) { overTime[b].failed++; }
+    if (["cancelled","terminated","returned","RTW","RTO","droppedOff"].includes((o as any).status)) { overTime[b].failed++; }
     if ((o as any).status === "cancelled") cancelled++;
   }
 

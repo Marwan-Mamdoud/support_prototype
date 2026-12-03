@@ -21,7 +21,8 @@ export default function DashboardPage() {
     { key: "processing_over_2d", label: t("ordersPage.processingOver2d"), value: d.processing_over_2d ?? 0, color: "blue", tooltip: t("ordersPage.tooltipProcessingOver2d") },
     { key: "cancelled_over_2d", label: t("ordersPage.cancelledOver2d"), value: d.cancelled_over_2d ?? 0, color: "rose", tooltip: t("ordersPage.tooltipCancelledOver2d") },
     { key: "returned_over_2d", label: t("ordersPage.returnedOver2d"), value: d.returned_over_2d ?? 0, color: "purple", tooltip: t("ordersPage.tooltipReturnedOver2d") },
-    { key: "out_for_delivery_over_2d", label: t("ordersPage.outForDeliveryOver2d"), value: d.out_for_delivery_over_2d ?? 0, color: "blue", tooltip: t("ordersPage.tooltipOutForDeliveryOver2d") },
+    { key: "out_for_delivery_over_3d", label: t("ordersPage.outForDeliveryOver3d"), value: d.out_for_delivery_over_3d ?? 0, color: "blue", tooltip: t("ordersPage.tooltipOutForDeliveryOver3d") },
+    { key: "out_for_delivery_over_7d", label: t("ordersPage.outForDeliveryOver7d"), value: d.out_for_delivery_over_7d ?? 0, color: "blue", tooltip: t("ordersPage.tooltipOutForDeliveryOver7d") },
   ];
 
   const part2 = [
@@ -29,8 +30,7 @@ export default function DashboardPage() {
     { key: "status_processing", label: t("ordersPage.statusProcessing"), value: d.status_processing ?? 0, color: "blue" },
     { key: "status_out_for_delivery", label: t("ordersPage.statusOutForDelivery"), value: d.status_out_for_delivery ?? 0, color: "blue" },
     { key: "status_cancelled", label: t("ordersPage.statusCancelled"), value: d.status_cancelled ?? 0, color: "rose" },
-    { key: "cancelled_received", label: t("ordersPage.cancelledReceived"), value: d.cancelled_received ?? 0, color: "rose" },
-    { key: "cancelled_not_received", label: t("ordersPage.cancelledNotReceived"), value: d.cancelled_not_received ?? 0, color: "rose" },
+    { key: "status_terminated", label: "Terminated", value: d.status_terminated ?? 0, color: "rose" },
     { key: "status_returned", label: t("ordersPage.statusReturned"), value: d.status_returned ?? 0, color: "purple" },
     { key: "status_postponed", label: t("ordersPage.statusPostponed"), value: d.status_postponed ?? 0, color: "amber" },
     { key: "status_QC", label: t("ordersPage.statusQC"), value: d.status_QC ?? 0, color: "indigo" },

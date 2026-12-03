@@ -395,7 +395,7 @@ export default function OrderDetailsPage() {
                         ))}
                       </div>
                     )}
-                    {!brandPreview && !["delivered", "collected", "cancelled", "returned", "RTW", "RTO"].includes(order.status) && (
+                    {!brandPreview && !["delivered", "collected", "cancelled", "terminated", "returned", "RTW", "RTO"].includes(order.status) && (
                       <Button size="sm" variant="destructive" className="mt-2" onClick={() => setCancelOpen(true)}>Cancel order</Button>
                     )}
                   </div>

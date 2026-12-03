@@ -25,6 +25,6 @@ export async function GET() {
       active: s.active,
       assignedBrandIds: (s.assignedBrandIds || []).map((id: any) => String(id)),
     })),
-    brands: clients.map((c: any) => ({ id: String(c._id), name: c.companyName })),
+    brands: clients.map((c: any) => ({ id: String(c._id), name: c.companyName, serviceScheme: c.serviceScheme })),
   });
 }

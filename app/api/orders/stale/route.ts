@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
   const noAction = sp.get("noAction") === "true";
   const cutoff = new Date(Date.now() - hours * 60 * 60 * 1000);
 
-  const FINAL = ["delivered", "collected", "cancelled", "returned", "RTW", "RTO"];
+  const FINAL = ["delivered", "collected", "cancelled", "terminated", "returned", "RTW", "RTO"];
   const filter: any = {
     status: { $nin: FINAL },
     lastStatusChangedAt: { $lt: cutoff },

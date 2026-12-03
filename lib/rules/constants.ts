@@ -16,6 +16,7 @@ export const ORDER_STATUSES = [
   "RTW",
   "RTO",
   "cancelled",
+  "terminated",
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
@@ -26,10 +27,11 @@ export const FINAL_STATUSES: ReadonlySet<OrderStatus> = new Set([
   "returned",
   "RTW",
   "RTO",
+  "terminated",
 ]);
 
 export const SUCCESS_STATUSES: ReadonlySet<OrderStatus> = new Set(["delivered", "collected"]);
-export const FAILED_STATUSES: ReadonlySet<OrderStatus> = new Set(["returned", "cancelled", "RTW", "RTO"]);
+export const FAILED_STATUSES: ReadonlySet<OrderStatus> = new Set(["returned", "cancelled", "RTW", "RTO", "terminated"]);
 
 export const ISSUE_FLAG_TYPES = [
   "invalid_address",

@@ -110,7 +110,7 @@ export async function GET(req: NextRequest) {
   if (card === "in_progress") filter.status = { $in: ["processing", "pickedUp", "outForDelivery"] };
   if (card === "heading_to_customer") filter.status = "outForDelivery";
   if (card === "successful") filter.status = { $in: ["delivered", "collected"] };
-  if (card === "waiting_decision") { filter.hasOpenIssue = true; filter.status = { $nin: ["delivered", "collected", "cancelled", "returned", "RTW", "RTO"] }; }
+  if (card === "waiting_decision") { filter.hasOpenIssue = true; filter.status = { $nin: ["delivered", "collected", "cancelled", "terminated", "returned", "RTW", "RTO"] }; }
   if (card === "heading_to_you") filter.status = { $in: ["returned", "RTW", "RTO"] };
   if (card === "new") filter.status = "pending";
   const now = Date.now();
@@ -123,6 +123,8 @@ export async function GET(req: NextRequest) {
   if (card === "cancelled_over_2d") { filter.status = "cancelled"; filter.lastStatusChangedAt = { $lt: hoursAgo(48) }; }
   if (card === "returned_over_2d") { filter.status = "returned"; filter.lastStatusChangedAt = { $lt: hoursAgo(48) }; }
   if (card === "out_for_delivery_over_2d") { filter.status = "outForDelivery"; filter.lastStatusChangedAt = { $lt: hoursAgo(48) }; }
+  if (card === "out_for_delivery_over_3d") { filter.status = "outForDelivery"; filter.lastStatusChangedAt = { $lt: hoursAgo(72) }; }
+  if (card === "out_for_delivery_over_7d") { filter.status = "outForDelivery"; filter.lastStatusChangedAt = { $lt: hoursAgo(168) }; }
   if (card === "status_pending") { filter.status = "pending"; }
   if (card === "status_processing") { filter.status = "processing"; }
   if (card === "status_out_for_delivery") { filter.status = "outForDelivery"; }
@@ -132,30 +134,14 @@ export async function GET(req: NextRequest) {
   if (card === "status_QC") { filter.status = "QC"; }
   if (card === "status_RTW") { filter.status = "RTW"; }
   if (card === "status_RTO") { filter.status = "RTO"; }
+  if (card === "status_terminated") { filter.status = "terminated"; }
   if (card === "status_packed") { filter.status = "packed"; }
   if (card === "status_out_of_stock") { filter.status = "outOfStock"; }
   if (card === "status_closed_returns" || card === "status_returned_dropped") { filter.status = { $in: ["RTO", "RTW", "droppedOff"] }; }
   if (card === "repeat_delivery_orders" || card === "multiple_delivery_attempts") { filter.deliveryAttempts = { $gt: 1 }; }
-  if (card === "cancelled_received") {
-    filter.status = "cancelled";
-    filter.$or = [
-      { "statusHistory.processing": { $exists: true } },
-      { "statusHistory.packed": { $exists: true } },
-      { "statusHistory.pickedUp": { $exists: true } },
-      { "statusHistory.droppedOff": { $exists: true } },
-      { "statusHistory.QC": { $exists: true } },
-      { "statusHistory.outForDelivery": { $exists: true } },
-      { "statusHistory.delivered": { $exists: true } },
-      { "statusHistory.returned": { $exists: true } },
-      { "statusHistory.RTW": { $exists: true } },
-      { "statusHistory.RTO": { $exists: true } },
-    ];
-  }
   if (card === "cancelled_not_received") {
-    filter.status = "cancelled";
-    for (const st of ["processing", "packed", "pickedUp", "droppedOff", "QC", "outForDelivery", "delivered", "returned", "RTW", "RTO"]) {
-      filter[`statusHistory.${st}`] = { $exists: false };
-    }
+    // cancelled-not-received no longer occurs; those orders are now 'terminated'
+    filter.status = "__none__";
   }
   if (card === "out_of_stock_with_stock") {
     const { Product } = await import("@/lib/models");
@@ -176,7 +162,7 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  const finishedStatuses = ["delivered", "collected", "returned", "RTW", "RTO", "cancelled"];
+  const finishedStatuses = ["delivered", "collected", "returned", "RTW", "RTO", "cancelled", "terminated"];
   const pipeline = [
     { $match: filter },
     { $addFields: {

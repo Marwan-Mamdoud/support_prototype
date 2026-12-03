@@ -30,11 +30,13 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ model: str
   }
 
   const old = order.status;
-  order.status = "cancelled";
+  const { resolveCancellationStatus } = await import("@/lib/rules/terminated");
+  const _finalStatus = resolveCancellationStatus("cancelled", order.statusHistory, order.type || "NORMAL");
+  order.status = _finalStatus;
   if (!order.statusHistory) order.statusHistory = {};
   const _ch = order.statusHistory as Record<string, string>;
-  let _ck = "cancelled";
-  if (_ch[_ck] !== undefined) { let _ci = 2; while (_ch[_ck + _ci] !== undefined) _ci++; _ck = "cancelled" + _ci; }
+  let _ck = _finalStatus;
+  if (_ch[_ck] !== undefined) { let _ci = 2; while (_ch[_ck + _ci] !== undefined) _ci++; _ck = _finalStatus + _ci; }
   _ch[_ck] = new Date().toISOString();
   order.statusHistory = _ch;
   order.markModified("statusHistory");

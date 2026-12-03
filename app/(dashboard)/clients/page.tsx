@@ -36,6 +36,62 @@ type Brand = {
   restricted: boolean;
 };
 
+function ActivitySection({ clientId }: { clientId: string }) {
+  const now = new Date();
+  const firstOfLastMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+  const lastOfLastMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0));
+  const fmt = (d: Date) => d.toISOString().slice(0, 10);
+  const [from, setFrom] = useState(() => fmt(firstOfLastMonth));
+  const [to, setTo] = useState(() => fmt(lastOfLastMonth));
+
+  const { data } = useQuery({
+    queryKey: ["client-activity", clientId, from, to],
+    queryFn: async () => (await fetch(`/api/clients/${clientId}/stats/activity?from=${from}&to=${to}`)).json(),
+  });
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+      <div className="flex items-center justify-between">
+        <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">LAST MONTH ACTIVITY</span>
+        <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-black uppercase mono-num text-slate-900">TOTAL ORDERS: {data?.total ?? 0}</span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <label className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
+          <span className="text-[9px] font-black uppercase text-slate-500">FROM</span>
+          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-full bg-transparent text-[10px] font-bold mono-num text-slate-700 focus:outline-none" />
+        </label>
+        <label className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
+          <span className="text-[9px] font-black uppercase text-slate-500">TO</span>
+          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-full bg-transparent text-[10px] font-bold mono-num text-slate-700 focus:outline-none" />
+        </label>
+      </div>
+
+      <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden flex">
+        <div className="bg-rose-300 h-full" style={{ width: `${data?.failedPct ?? 0}%` }} />
+        <div className="bg-primary h-full" style={{ width: `${data?.inProgressPct ?? 0}%`, opacity: 0.65 }} />
+        <div className="bg-thumbnail h-full" style={{ width: `${data?.donePct ?? 0}%` }} />
+      </div>
+
+      <div className="grid grid-cols-3 gap-2">
+        <div className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">
+          <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-rose-400" />FAILED</span>
+          <div className="mt-0.5 flex items-baseline gap-1.5"><span className="text-base font-black mono-num text-slate-900">{data?.failed ?? 0}</span><span className="text-[10px] font-bold mono-num text-slate-500">{data?.failedPct ?? 0}%</span></div>
+        </div>
+        <div className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">
+          <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-primary" />IN PROGRESS</span>
+          <div className="mt-0.5 flex items-baseline gap-1.5"><span className="text-base font-black mono-num text-slate-900">{data?.inProgress ?? 0}</span><span className="text-[10px] font-bold mono-num text-slate-500">{data?.inProgressPct ?? 0}%</span></div>
+        </div>
+        <div className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2">
+          <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-thumbnail" />DONE</span>
+          <div className="mt-0.5 flex items-baseline gap-1.5"><span className="text-base font-black mono-num text-slate-900">{data?.done ?? 0}</span><span className="text-[10px] font-bold mono-num text-slate-500">{data?.donePct ?? 0}%</span></div>
+        </div>
+      </div>
+    </div>
+  );
+
+}
+
 export default function ClientsPage() {
   const { t } = useLanguage();
   const router = useRouter();
@@ -139,7 +195,7 @@ export default function ClientsPage() {
           const onTrack = (c.statusCounts?.pending ?? 0) + (c.statusCounts?.pickedUp ?? 0) + (c.statusCounts?.processing ?? 0) + (c.statusCounts?.QC ?? 0) + (c.statusCounts?.packed ?? 0) + (c.statusCounts?.outForDelivery ?? 0);
           const blocked = (c.statusCounts?.postponed ?? 0) + (c.statusCounts?.outOfStock ?? 0);
           const successful = (c.statusCounts?.delivered ?? 0) + (c.statusCounts?.collected ?? 0);
-          const unsuccessful = (c.statusCounts?.cancelled ?? 0) + (c.statusCounts?.returned ?? 0) + (c.statusCounts?.droppedOff ?? 0) + (c.statusCounts?.RTW ?? 0) + (c.statusCounts?.RTO ?? 0);
+          const unsuccessful = (c.statusCounts?.cancelled ?? 0) + (c.statusCounts?.terminated ?? 0) + (c.statusCounts?.returned ?? 0) + (c.statusCounts?.droppedOff ?? 0) + (c.statusCounts?.RTW ?? 0) + (c.statusCounts?.RTO ?? 0);
           const finished = successful + unsuccessful;
           const failedPct = finished ? Math.round((unsuccessful / finished) * 100) : 0;
           const successPct = finished ? Math.round((successful / finished) * 100) : 0;
@@ -236,29 +292,7 @@ export default function ClientsPage() {
                   </div>
                 </div>
 
-                {/* Brand geography */}
-                <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 block">BRAND GEOGRAPHY (TOP 3)</span>
-                  <div className="space-y-1.5">
-                    {(() => {
-                      const gc = c.governorateCounts || {};
-                      const total = Object.values(gc).reduce((acc: number, n: any) => acc + (n || 0), 0);
-                      const top = Object.entries(gc).sort((a: any, b: any) => (b[1] as number) - (a[1] as number)).slice(0, 3);
-                      return top.map(([g, n]: any) => {
-                        const pct = total ? Math.round(((n as number) / total) * 100) : 0;
-                        return (
-                          <div key={g} className="flex items-center gap-2 text-[11px] font-bold uppercase">
-                            <span className="w-24 text-slate-700 truncate">{g}</span>
-                            <div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                              <div className="h-full rounded-full bg-primary" style={{ width: pct + "%", opacity: 0.65 }} />
-                            </div>
-                            <span className="w-9 text-right mono-num text-slate-900">{pct}%</span>
-                          </div>
-                        );
-                      });
-                    })()}
-                  </div>
-                </div>
+                <ActivitySection clientId={c.id} />
 
                 {c.restricted && (
                   <div className="bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-center">

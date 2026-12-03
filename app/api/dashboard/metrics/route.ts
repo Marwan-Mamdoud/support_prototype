@@ -42,7 +42,8 @@ export async function GET(req: NextRequest) {
   const processingOver2d = orders.filter((o) => o.status === "processing" && toDate(o.lastStatusChangedAt) < hours48).length;
   const cancelledOver2d = orders.filter((o) => o.status === "cancelled" && toDate(o.lastStatusChangedAt) < hours48).length;
   const returnedOver2d = orders.filter((o) => o.status === "returned" && toDate(o.lastStatusChangedAt) < hours48).length;
-  const outForDeliveryOver2d = orders.filter((o) => o.status === "outForDelivery" && toDate(o.lastStatusChangedAt) < hours48).length;
+  const outForDeliveryOver3d = orders.filter((o) => o.status === "outForDelivery" && toDate(o.lastStatusChangedAt) < new Date(now.getTime() - 72 * 60 * 60 * 1000)).length;
+  const outForDeliveryOver7d = orders.filter((o) => o.status === "outForDelivery" && toDate(o.lastStatusChangedAt) < new Date(now.getTime() - 168 * 60 * 60 * 1000)).length;
 
   const statusPending = orders.filter((o) => o.status === "pending").length;
   const statusProcessing = orders.filter((o) => o.status === "processing").length;
@@ -73,8 +74,6 @@ export async function GET(req: NextRequest) {
   const statusDroppedOff = orders.filter((o) => o.status === "droppedOff").length;
 
   const receivedStatuses = new Set(["processing", "packed", "pickedUp", "droppedOff", "QC", "outForDelivery", "delivered", "returned", "RTW", "RTO"]);
-  const cancelledReceived = orders.filter((o) => o.status === "cancelled" && (o.statusHistory || {}) && Object.keys(o.statusHistory || {}).some((k) => receivedStatuses.has(k.replace(/\d+$/, "")))).length;
-  const cancelledNotReceived = orders.filter((o) => o.status === "cancelled" && !Object.keys(o.statusHistory || {}).some((k) => receivedStatuses.has(k.replace(/\d+$/, "")))).length;
 
   return NextResponse.json({
     open_issues: openIssues,
@@ -83,7 +82,8 @@ export async function GET(req: NextRequest) {
     processing_over_2d: processingOver2d,
     cancelled_over_2d: cancelledOver2d,
     returned_over_2d: returnedOver2d,
-    out_for_delivery_over_2d: outForDeliveryOver2d,
+    out_for_delivery_over_3d: outForDeliveryOver3d,
+    out_for_delivery_over_7d: outForDeliveryOver7d,
     status_pending: statusPending,
     status_processing: statusProcessing,
     status_out_for_delivery: statusOutForDelivery,
@@ -93,14 +93,13 @@ export async function GET(req: NextRequest) {
     status_QC: statusQC,
     status_RTW: statusRTW,
     status_RTO: statusRTO,
+    status_terminated: orders.filter((o) => o.status === "terminated").length,
     status_outOfStock: statusOutOfStock,
     status_delivered: statusDelivered,
     status_collected: statusCollected,
     status_pickedUp: statusPickedUp,
     status_packed: statusPacked,
     status_droppedOff: statusDroppedOff,
-    cancelled_received: cancelledReceived,
-    cancelled_not_received: cancelledNotReceived,
     total_products: totalProducts,
     in_stock_products: inStockCount,
     low_stock_products: lowStockProducts,
